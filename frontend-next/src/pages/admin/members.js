@@ -1,4 +1,4 @@
-﻿import { useStore } from "@/context/StoreContext";
+import { useStore } from "@/context/StoreContext";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import BackToStoreButton from "@/components/common/BackToStoreButton";
@@ -284,8 +284,8 @@ export default function AdminMembersPage() {
                 onChange={(event) => setRole(event.target.value)}
                 className="w-full rounded-xl border border-[var(--theme-border)] bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--theme-primary)]"
               >
-                <option value="editor">Editor</option>
-                <option value="admin">Admin</option>
+                <option value="editor">ویرایشگر</option>
+                <option value="admin">مدیر</option>
               </select>
             </div>
 
@@ -343,8 +343,8 @@ export default function AdminMembersPage() {
                       }
                       className="rounded-xl border border-[var(--theme-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--theme-primary)]"
                     >
-                      <option value="editor">Editor</option>
-                      <option value="admin">Admin</option>
+                      <option value="editor">ویرایشگر</option>
+                      <option value="admin">مدیر</option>
                     </select>
 
                     <button

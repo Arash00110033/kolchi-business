@@ -44,7 +44,7 @@ export default function PresetSelector({
                 ))}
 
                 <Choice
-                  title="Custom"
+                  title="سفارشی"
                   description="تنظيمات دستي فعلي شما"
                   active={presetName === "custom"}
                   onClick={() => setPresetName("custom")}

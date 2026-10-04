@@ -13,7 +13,7 @@ export default function DesignSettings({
 <>
               <Section
                 title="رنگ‌ها"
-                description="هر رنگ دقيقاً يک کاربرد مشخص دارد. تغيير را هم‌زمان در Preview ببين."
+                description="هر رنگ دقیقاً یک کاربرد مشخص دارد. تغییر را هم‌زمان در پیش‌نمایش ببین."
               >
                 <div className="space-y-4">
                   {COLOR_FIELDS.map(([key, title, description]) => (
@@ -94,19 +94,19 @@ export default function DesignSettings({
               >
                 <div className="space-y-2">
                   <Choice
-                    title="Soft"
+                    title="نرم"
                     description="سايه نرم و ظاهر فروشگاهي"
                     active={theme.components.cardStyle === "soft"}
                     onClick={() => changeComponent("cardStyle", "soft")}
                   />
                   <Choice
-                    title="Flat"
+                    title="تخت"
                     description="بدون سايه، سبک و مينيمال"
                     active={theme.components.cardStyle === "flat"}
                     onClick={() => changeComponent("cardStyle", "flat")}
                   />
                   <Choice
-                    title="Bordered"
+                    title="حاشیه‌دار"
                     description="حاشيه مشخص و رسمي"
                     active={theme.components.cardStyle === "bordered"}
                     onClick={() =>
@@ -122,7 +122,7 @@ export default function DesignSettings({
               >
                 <div className="space-y-2">
                   <Choice
-                    title="Solid"
+                    title="پررنگ"
                     description="پررنگ و واضح"
                     active={theme.components.buttonStyle === "solid"}
                     onClick={() => {
@@ -131,7 +131,7 @@ export default function DesignSettings({
                     }}
                   />
                   <Choice
-                    title="Outline"
+                    title="حاشیه‌ای"
                     description="سبک‌تر و مينيمال"
                     active={theme.components.buttonStyle === "outline"}
                     onClick={() => {

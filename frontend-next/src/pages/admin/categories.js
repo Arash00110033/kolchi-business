@@ -378,7 +378,7 @@ export default function AdminCategoriesPage() {
                           }))
                         }
                         className="w-full rounded-2xl border border-[var(--theme-border)] bg-transparent px-4 py-3.5 text-sm outline-none transition focus:border-[var(--theme-primary)] focus:ring-4 focus:ring-[var(--theme-primary)]/10"
-                        placeholder="category-slug"
+                        placeholder="مثلاً: دسته-جدید"
                       />
                     </label>
 

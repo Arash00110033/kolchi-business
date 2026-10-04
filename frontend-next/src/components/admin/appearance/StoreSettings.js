@@ -1,4 +1,4 @@
-﻿export default function StoreSettings({
+export default function StoreSettings({
   Section,
   Choice,
   storeName,
@@ -14,7 +14,7 @@
 <>
               <Section
                 title="اطلاعات فروشگاه"
-                description="نام و شعار در Header فروشگاه Preview نمایش داده می‌شوند."
+                description="نام و شعار در سربرگ فروشگاه و پیش‌نمایش نمایش داده می‌شوند."
               >
                 <label className="block text-sm font-bold">
                   نام فروشگاه
@@ -62,7 +62,7 @@
 
               <Section
                 title="فونت"
-                description="فونت تمام Preview را کنترل می‌کند."
+                description="فونت تمام بخش‌های پیش‌نمایش را کنترل می‌کند."
               >
                 <select
                   value={theme.typography.fontFamily}

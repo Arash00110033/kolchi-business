@@ -1,3 +1,4 @@
+import StoreButton from "@/components/common/StoreButton";
 import { useState } from "react";
 import { useRouter } from "next/router";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -45,7 +46,7 @@ function Section({ title, description, children }) {
 
 function Choice({ active, title, description, onClick, children }) {
   return (
-    <button
+    <StoreButton variant="custom"
       type="button"
       onClick={onClick}
       className={`w-full rounded-xl border p-3 text-right transition ${
@@ -70,7 +71,7 @@ function Choice({ active, title, description, onClick, children }) {
       )}
 
       {children}
-    </button>
+    </StoreButton>
   );
 }
 
@@ -132,7 +133,7 @@ export default function Appearance() {
   }
   async function confirmDesign() {
     if (!storeId) {
-      window.alert("شناسه فروشگاه، پیش‌نمایش، مشخص نیست.");
+      window.alert("شناسه فروشگاه مشخص نیست.");
       return;
     }
 
@@ -190,40 +191,31 @@ export default function Appearance() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--theme-background)] text-[var(--theme-foreground)]">
+    <main className="appearance-page min-h-screen bg-[var(--theme-background)] text-[var(--theme-foreground)]">
       <header className="sticky top-0 z-30 border-b border-[var(--theme-border)] bg-[var(--theme-surface)]/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-[var(--theme-max-width)] items-center justify-between gap-3">
-          <div>
-            <button
-              type="button"
-              onClick={() => router.push("/admin")}
-              className="rounded-2xl border px-5 py-3 text-sm font-bold transition hover:-translate-y-0.5"
-              style={{
-                borderColor: "var(--theme-border)",
-                color: "var(--theme-primary)",
-                background: "var(--theme-background)",
-              }}
-            >
-               بازگشت به مدیریت
-            </button>
-
-            <div className="flex items-center gap-2">
-              <h1 className="mt-1 text-xl font-black">
-                 طراحی بصری فروشگاه
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-xs font-bold tracking-widest text-[var(--theme-muted)]">
+              مدیریت فروشگاه
+            </p>
+            <StoreButton href="/admin">
+              بازگشت به مدیریت
+            </StoreButton>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-black">
+                طراحی بصری فروشگاه
               </h1>
-
               <span className="rounded-full border px-2.5 py-1 text-[10px] font-black tracking-wide" style={{ borderColor: "var(--theme-secondary)", color: "var(--theme-secondary)", backgroundColor: "var(--theme-surface-muted)" }}>
-                DRAFT
+                <span>پیش‌نویس</span>
               </span>
             </div>
-
-            <p className="mt-1 text-[11px] text-[var(--theme-muted)]">
-               تغییرات فقط در Preview هستند و هنوز روی فروشگاه اصلی اعمال نشده‌اند.
+            <p className="text-[11px] text-[var(--theme-muted)]">
+              تغییرات فقط در پیش‌نمایش هستند و هنوز روی فروشگاه اصلی اعمال نشده‌اند.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <StoreButton variant="custom"
               type="button"
               onClick={undo}
               disabled={!history.length}
@@ -231,9 +223,9 @@ export default function Appearance() {
               className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40"
             >
               ↶
-            </button>
+            </StoreButton>
 
-            <button
+            <StoreButton variant="custom"
               type="button"
               onClick={redo}
               disabled={!future.length}
@@ -241,23 +233,23 @@ export default function Appearance() {
               className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40"
             >
               ↷
-            </button>
+            </StoreButton>
 
-            <button
+            <StoreButton variant="custom"
               type="button"
               onClick={reset}
               className="rounded-lg border px-3 py-2 text-sm"
             >
               بازگردانی
-            </button>
+            </StoreButton>
 
-            <button
+            <StoreButton variant="custom"
               type="button"
               onClick={confirmDesign}
               className="rounded-lg bg-[var(--theme-primary)] px-4 py-2 text-sm font-bold text-white"
             >
               تأیید طراحی
-            </button>
+            </StoreButton>
           </div>
         </div>
       </header>
@@ -273,9 +265,9 @@ export default function Appearance() {
             {[
               ["design", "🎨 ظاهر"],
               ["store", "🏪 فروشگاه"],
-              ["presets", "🧩 قالب‌ها"],
+      ["presets", "🧩 قالب‌ها"],
             ].map(([id, title]) => (
-              <button
+              <StoreButton variant="custom"
                 key={id}
                 type="button"
                 onClick={() => setPanel(id)}
@@ -286,13 +278,13 @@ export default function Appearance() {
                 }`}
               >
                 {title}
-              </button>
+              </StoreButton>
             ))}
 
             <div className="my-4 border-t border-[var(--theme-border)]" />
 
             <div className="text-[11px] leading-6 text-[var(--theme-muted)]">
-              این صفحه یک آزمایشگاه طراحی است. تغییرات تا زمان Publish
+              این صفحه یک آزمایشگاه طراحی است. تغییرات تا زمان انتشار
               روی فروشگاه اصلی اعمال نمی‌شوند.
             </div>
           </div>
@@ -303,12 +295,12 @@ export default function Appearance() {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--theme-radius)] border border-[var(--theme-border)] bg-[var(--theme-surface)] p-3">
             <div>
               <div className="text-xs text-[var(--theme-muted)]">
-                پیش‌نمایش
+            پیش‌نمایش
               </div>
 
               <div className="mt-1 flex flex-wrap gap-2">
                 {Object.entries(PAGES).map(([id, title]) => (
-                  <button
+                  <StoreButton variant="custom"
                     key={id}
                     type="button"
                     onClick={() => setPage(id)}
@@ -319,7 +311,7 @@ export default function Appearance() {
                     }`}
                   >
                     {title}
-                  </button>
+                  </StoreButton>
                 ))}
               </div>
             </div>
@@ -329,25 +321,56 @@ export default function Appearance() {
                 اندازه نمایش
               </div>
 
-              <div className="flex gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-background)] p-1">
-                {Object.entries(DEVICES).map(([id, title]) => (
-                  <button
+              <div className="inline-flex flex-wrap gap-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-background)] p-3">
+                {Object.entries(DEVICES).map(([id]) => (
+                  <StoreButton
+                    variant="custom"
                     key={id}
                     type="button"
-                    title={title}
+                    title={id === "desktop" ? "کامپیوتر" : id === "tablet" ? "تبلت" : "گوشی"}
                     onClick={() => setDevice(id)}
-                    className={`rounded-md px-3 py-2 text-sm ${
-                      device === id
-                        ? "bg-[var(--theme-surface)] shadow"
-                        : ""
-                    }`}
+                    className="group flex min-w-[116px] flex-col items-center justify-center gap-2 rounded-2xl border px-5 py-4 text-sm font-semibold transition-[background-color,border-color,color,box-shadow] duration-200 ease-out hover:!translate-y-0 hover:!rounded-2xl hover:shadow-md focus-visible:!rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] focus-visible:ring-offset-2"
+                    style={{
+                      minHeight: "112px",
+                      minWidth: "116px",
+                      borderRadius: "18px",
+                      borderColor: device === id ? "var(--theme-primary)" : "var(--theme-border)",
+                      backgroundColor: device === id ? "var(--theme-surface-muted)" : "var(--theme-surface)",
+                      color: device === id ? "var(--theme-primary)" : "var(--theme-muted)",
+                      boxShadow: device === id ? "0 0 0 1px var(--theme-primary)" : "none",
+                    }}
                   >
-                    {id === "desktop"
-                      ? "🖥️"
-                      : id === "tablet"
-                      ? "📱"
-                      : "📱"}
-                  </button>
+                    <span
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl transition-colors duration-200"
+                      style={{
+                        backgroundColor: device === id ? "var(--theme-primary)" : "var(--theme-background)",
+                        color: device === id ? "#fff" : "var(--theme-muted)",
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        {id === "desktop" ? (
+                          <>
+                            <rect x="2.5" y="3.5" width="19" height="13.5" rx="2" />
+                            <path d="M8 21h8M12 17v4" />
+                          </>
+                        ) : id === "tablet" ? (
+                          <>
+                            <rect x="4.5" y="2" width="15" height="20" rx="2.5" />
+                            <path d="M11 18.5h2" />
+                          </>
+                        ) : (
+                          <>
+                            <rect x="7" y="2" width="10" height="20" rx="2.5" />
+                            <path d="M11 18.5h2" />
+                          </>
+                        )}
+                      </svg>
+                    </span>
+                    <span>{id === "desktop" ? "کامپیوتر" : id === "tablet" ? "تبلت" : "گوشی"}</span>
+                    <span className="text-[11px] font-normal opacity-75">
+                      {id === "desktop" ? "نمایشگر بزرگ" : id === "tablet" ? "نمایشگر متوسط" : "نمایشگر کوچک"}
+                    </span>
+                  </StoreButton>
                 ))}
               </div>
             </div>

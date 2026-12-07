@@ -5,6 +5,7 @@ import useAuth from "@/hooks/useAuth";
 import authService from "@/services/auth.service";
 import wishlistService from "@/services/wishlist.service";
 import { useI18n } from "@/i18n";
+import StoreButton from "@/components/common/StoreButton";
 
 export default function ProductCard({ product }) {
   const { isAuthenticated } = useAuth();
@@ -117,12 +118,15 @@ export default function ProductCard({ product }) {
         >
           <div className="relative aspect-square overflow-hidden bg-[var(--theme-surface-muted)] p-6">
             {product.image_url ? (
-              <img
-                src={product.image_url}
-                alt={product.name}
-                loading="lazy"
-                className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
-              />
+              <div className="h-full w-full">
+                <img
+                  src={product.image_url}
+                  alt={product.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
+                />
+              </div>
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-[var(--theme-muted)]">
                 {t("common.image")}
@@ -144,19 +148,20 @@ export default function ProductCard({ product }) {
         </Link>
 
         {isAuthenticated && (
-          <button
+          <StoreButton
             type="button"
             onClick={handleWishlist}
             disabled={wishlistLoading}
+            variant="icon"
             aria-label={
               wishlisted
                 ? t("common.wishlisted")
                 : t("common.wishlist")
             }
             aria-pressed={wishlisted}
-            className={`absolute left-4 top-4 flex h-12 w-12 items-center justify-center rounded-full bg-white/95 backdrop-blur transition-all duration-300 ${
+            className={`absolute left-4 top-4 bg-[var(--theme-surface)] backdrop-blur transition-all duration-300 ${
               wishlisted
-                ? "scale-105 text-red-500 shadow-[0_0_12px_rgba(255,215,0,0.95),0_0_28px_rgba(255,193,7,0.65),0_0_45px_rgba(255,215,0,0.25)]"
+                ? "scale-105 text-red-500 shadow-[0_0_12px_var(--theme-secondary),0_0_28px_var(--theme-secondary),0_0_45px_var(--theme-secondary)]"
                 : "text-[var(--theme-muted)] shadow-[0_4px_15px_rgba(62,40,31,0.10)] hover:scale-110 hover:text-red-500 hover:shadow-[0_0_14px_rgba(255,215,0,0.45)]"
             }`}
           >
@@ -172,14 +177,14 @@ export default function ProductCard({ product }) {
 
             {wishlisted && (
               <>
-                <span className="pointer-events-none absolute inset-[-6px] rounded-full border border-yellow-300/70 shadow-[0_0_10px_rgba(255,215,0,0.9),0_0_24px_rgba(255,193,7,0.55)]" />
+                <span className="pointer-events-none absolute inset-[-6px] rounded-full border border-[var(--theme-secondary)]/70 shadow-[0_0_10px_var(--theme-secondary),0_0_24px_var(--theme-secondary)]" />
 
-                <span className="pointer-events-none absolute inset-[-10px] rounded-full border border-yellow-400/30 shadow-[0_0_18px_rgba(255,215,0,0.45)]" />
+                <span className="pointer-events-none absolute inset-[-10px] rounded-full border border-[var(--theme-secondary)]/30 shadow-[0_0_18px_var(--theme-secondary)]" />
 
-                <span className="pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-yellow-300 opacity-90 shadow-[0_0_8px_rgba(255,215,0,1)]" />
+                <span className="pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--theme-secondary)] opacity-90 shadow-[0_0_8px_var(--theme-secondary)]" />
               </>
             )}
-          </button>
+          </StoreButton>
         )}
       </div>
 
@@ -221,12 +226,12 @@ export default function ProductCard({ product }) {
             </div>
           </div>
 
-          <Link
+          <StoreButton
             href={`/product/${encodeURIComponent(product.slug)}`}
-            className="rounded-[var(--theme-radius-small)] bg-[var(--theme-primary)] px-4 py-3 text-sm font-bold text-white transition hover:bg-[var(--theme-primary-hover)]"
+            className="w-full"
           >
             {t("common.view")}
-          </Link>
+          </StoreButton>
         </div>
       </div>
     </article>

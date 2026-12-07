@@ -1,4 +1,5 @@
 import { useState } from "react";
+import StoreButton from "@/components/common/StoreButton";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import BackToStoreButton from "@/components/common/BackToStoreButton";
@@ -42,6 +43,15 @@ export default function LoginPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    if (!form.username.trim()) {
+      setError("نام کاربری الزامی است.");
+      return;
+    }
+
+    if (!form.password) {
+      setError("رمز عبور الزامی است.");
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -78,7 +88,6 @@ export default function LoginPage() {
             onChange={handleChange}
             placeholder={t("auth.username")}
             autoComplete="username"
-            required
             className="w-full rounded-xl border border-[var(--theme-border)] px-4 py-3 outline-none focus:border-[var(--theme-secondary)]"
           />
 
@@ -89,7 +98,6 @@ export default function LoginPage() {
             onChange={handleChange}
             placeholder={t("auth.password")}
             autoComplete="current-password"
-            required
             className="w-full rounded-xl border border-[var(--theme-border)] px-4 py-3 outline-none focus:border-[var(--theme-secondary)]"
           />
 
@@ -99,13 +107,13 @@ export default function LoginPage() {
             </p>
           )}
 
-          <button
+          <StoreButton
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-[var(--theme-primary)] px-4 py-3 font-bold text-white disabled:opacity-60"
+            className="w-full kolchi-button-glow disabled:opacity-60"
           >
             {submitting ? t("auth.loggingIn") : t("auth.login")}
-          </button>
+          </StoreButton>
         </form>
 
         <p className="mt-5 text-center text-sm text-[var(--theme-muted)]">

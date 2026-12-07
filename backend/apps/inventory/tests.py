@@ -415,7 +415,34 @@ class InventoryAdminAPITests(TestCase):
             InventoryTransaction.TransactionType.RESTOCK,
         )
 
+    def test_admin_without_inventory_permission_cannot_list(self):
+        self.auth(self.admin_a)
+        response = self.client.get(self.inventory_url(self.store_a.id))
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_with_inventory_permission_can_list(self):
+        from apps.stores.models import StoreMembership, StoreMembershipPermission
+        membership = StoreMembership.objects.get(store=self.store_a, user=self.admin_a)
+        StoreMembershipPermission.objects.create(membership=membership, code="inventory")
+        self.auth(self.admin_a)
+        response = self.client.get(self.inventory_url(self.store_a.id))
+        self.assertEqual(response.status_code, 200)
+
+    def test_admin_without_inventory_permission_cannot_adjust(self):
+        self.auth(self.admin_a)
+        response = self.client.post(
+            self.adjust_url(self.store_a.id, self.product_a.id),
+            {"quantity": -3, "transaction_type": "adjustment"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+        item = InventoryItem.objects.get(product=self.product_a)
+        self.assertEqual(item.quantity, 10)
+
     def test_admin_can_adjust_inventory(self):
+        from apps.stores.models import StoreMembership, StoreMembershipPermission
+        membership = StoreMembership.objects.get(store=self.store_a, user=self.admin_a)
+        StoreMembershipPermission.objects.create(membership=membership, code="inventory")
         self.auth(self.admin_a)
 
         response = self.client.post(
@@ -455,3 +482,129 @@ class InventoryAdminAPITests(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+class BackfillInventoryCommandTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user(
+            username="backfill_inventory_user",
+            password="TestPassword123!",
+        )
+        self.store = Store.objects.create(
+            owner=self.user,
+            name="Backfill Test Store",
+            slug="backfill-test-store",
+            is_active=True,
+        )
+        self.category = Category.objects.create(
+            store=self.store,
+            name="Backfill Test Category",
+            slug="backfill-test-category",
+            is_active=True,
+        )
+
+    def make_product(self, *, name, slug, stock, store=None):
+        return Product.objects.create(
+            store=self.store if store is None else store,
+            category=self.category,
+            name=name,
+            slug=slug,
+            price=100000,
+            stock=stock,
+            is_active=True,
+        )
+
+    def test_command_creates_inventory_from_product_stock(self):
+        product = self.make_product(
+            name="Backfill Create Product",
+            slug="backfill-create-product",
+            stock=17,
+        )
+
+        from django.core.management import call_command
+        from io import StringIO
+
+        output = StringIO()
+        call_command("backfill_inventory", stdout=output)
+
+        item = InventoryItem.objects.get(product=product)
+        self.assertEqual(item.quantity, 17)
+        self.assertEqual(item.store_id, self.store.id)
+        self.assertIn(f"CREATE product={product.id}", output.getvalue())
+        self.assertIn("Backfill complete: created=1, skipped=0", output.getvalue())
+
+    def test_command_skips_product_without_store(self):
+        product = self.make_product(
+            name="Backfill No Store Product",
+            slug="backfill-no-store-product",
+            stock=4,
+        )
+        Product.objects.filter(pk=product.pk).update(store=None)
+
+        from django.core.management import call_command
+        from io import StringIO
+
+        output = StringIO()
+        call_command("backfill_inventory", stdout=output)
+
+        self.assertFalse(InventoryItem.objects.filter(product=product).exists())
+        self.assertIn(f"SKIP product={product.id}", output.getvalue())
+        self.assertIn("no store", output.getvalue())
+        self.assertIn("Backfill complete: created=0, skipped=1", output.getvalue())
+
+    def test_command_preserves_existing_inventory_quantity(self):
+        product = self.make_product(
+            name="Backfill Existing Product",
+            slug="backfill-existing-product",
+            stock=19,
+        )
+        existing = InventoryItem.objects.create(
+            product=product,
+            store=self.store,
+            quantity=6,
+        )
+
+        from django.core.management import call_command
+        from io import StringIO
+
+        output = StringIO()
+        call_command("backfill_inventory", stdout=output)
+
+        existing.refresh_from_db()
+        self.assertEqual(existing.quantity, 6)
+        self.assertIn("inventory already exists", output.getvalue())
+        self.assertIn("Backfill complete: created=0, skipped=1", output.getvalue())
+
+    def test_command_reports_created_and_skipped_counts(self):
+        created_product = self.make_product(
+            name="Backfill Count Create",
+            slug="backfill-count-create",
+            stock=8,
+        )
+        existing_product = self.make_product(
+            name="Backfill Count Existing",
+            slug="backfill-count-existing",
+            stock=12,
+        )
+        InventoryItem.objects.create(
+            product=existing_product,
+            store=self.store,
+            quantity=3,
+        )
+
+        from django.core.management import call_command
+        from io import StringIO
+
+        output = StringIO()
+        call_command("backfill_inventory", stdout=output)
+
+        self.assertTrue(
+            InventoryItem.objects.filter(
+                product=created_product,
+                quantity=8,
+            ).exists()
+        )
+        self.assertEqual(
+            InventoryItem.objects.get(product=existing_product).quantity,
+            3,
+        )
+        self.assertIn("Backfill complete: created=1, skipped=1", output.getvalue())

@@ -1,4 +1,4 @@
-﻿export const DEFAULT_THEME = {
+﻿﻿export const DEFAULT_THEME = {
   colors: {
     background: "#f5f3ef",
     surface: "#ffffff",
@@ -36,6 +36,8 @@
      */
     cardStyle: "bordered",
     buttonStyle: "solid",
+    buttonRadius: "14px",
+    buttonSize: "normal",
 
     /*
      * Extensible component-token namespaces.

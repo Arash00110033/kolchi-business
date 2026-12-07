@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/context/StoreContext";
 import { useI18n } from "@/i18n";
 import storeService from "@/services/store.service";
@@ -9,9 +9,9 @@ import CatalogToolbar from "@/components/catalog/CatalogToolbar";
 
 export default function MainPage() {
   const { t, locale, isRTL } = useI18n();
-  const { storeId } = useStore();
+  const { storeId, categories: storeCategories } = useStore();
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const categories = storeCategories || [];
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -54,20 +54,6 @@ export default function MainPage() {
     loadCatalog();
   }, [query, category, sort, storeId]);
 
-  useEffect(() => {
-    async function loadCategories() {
-      try {
-        const categoriesResponse =
-          await storeService.getPublicCategories(storeId);
-
-        setCategories(categoriesResponse?.results || []);
-      } catch (err) {
-        console.error("Categories loading error:", err);
-      }
-    }
-
-    loadCategories();
-  }, [storeId]);
 
   return (
     <main

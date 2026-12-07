@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import PageHeader from "@/components/common/PageHeader";
 import Link from "next/link";
 
 import useAuth from "@/hooks/useAuth";
@@ -6,6 +7,7 @@ import authService from "@/services/auth.service";
 import wishlistService from "@/services/wishlist.service";
 import { useI18n } from "@/i18n";
 import BackToStoreButton from "@/components/common/BackToStoreButton";
+import StoreButton from "@/components/common/StoreButton";
 
 export default function WishlistPage() {
   const { loading: authLoading, isAuthenticated } = useAuth();
@@ -98,12 +100,9 @@ export default function WishlistPage() {
             {t("wishlist.unauthMessage")}
           </p>
 
-          <Link
-            href="/login"
-            className="inline-block rounded-xl bg-[var(--theme-primary)] px-5 py-3 font-semibold text-white"
-          >
+          <StoreButton href="/login">
             {t("wishlist.login")}
-          </Link>
+          </StoreButton>
         </div>
       </main>
     );
@@ -114,22 +113,16 @@ export default function WishlistPage() {
       dir={isRTL ? "rtl" : "ltr"}
       className="mx-auto max-w-5xl px-5 py-10"
     >
-      <div className="mb-8">
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <BackToStoreButton t={t} translationKey="wishlist.backToStore" />
-        </div>
-
-        <h1 className="text-3xl font-black text-[var(--theme-primary)]">
-          {t("wishlist.title")}
-        </h1>
-
-        <p className="mt-2 text-sm text-[var(--theme-muted)]">
-          {t("wishlist.count").replace(
-            "{count}",
-            items.length.toLocaleString(locale)
-          )}
-        </p>
-      </div>
+      <PageHeader
+        title={t("wishlist.title")}
+        description={t("wishlist.count").replace(
+          "{count}",
+          items.length.toLocaleString(locale)
+        )}
+        statsValue={items.length.toLocaleString(locale)}
+        statsLabel={t("wishlist.title")}
+        actions={<BackToStoreButton t={t} translationKey="wishlist.backToStore" />}
+      />
 
       {error && (
         <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -149,7 +142,6 @@ export default function WishlistPage() {
             {t("wishlist.emptyMessage")}
           </p>
 
-          <BackToStoreButton t={t} translationKey="wishlist.backToStore" />
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -196,13 +188,14 @@ export default function WishlistPage() {
                   </span>
                 </p>
 
-                <button
+                <StoreButton
                   type="button"
                   onClick={() => removeItem(item.id)}
-                  className="mt-4 w-full rounded-xl border border-red-200 px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50"
+                  variant="danger"
+                  className="mt-4 w-full"
                 >
                   {t("wishlist.remove")}
-                </button>
+                </StoreButton>
               </div>
             </article>
           ))}

@@ -47,7 +47,7 @@ class ProductListAPIView(StoreScopedCatalogMixin, generics.ListAPIView):
         queryset = Product.objects.filter(
             store=store,
             is_active=True,
-        ).select_related("category")
+        ).select_related("category").prefetch_related("images")
 
         query = params.get("query")
         category = params.get("category")
@@ -88,4 +88,4 @@ class ProductDetailAPIView(StoreScopedCatalogMixin, generics.RetrieveAPIView):
         return Product.objects.filter(
             store=store,
             is_active=True,
-        ).select_related("category")
+        ).select_related("category").prefetch_related("images")

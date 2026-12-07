@@ -1,4 +1,6 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import PageHeader from "@/components/common/PageHeader";
+import StoreButton from "@/components/common/StoreButton";
 import Link from "next/link";
 
 import useAuth from "@/hooks/useAuth";
@@ -184,12 +186,9 @@ export default function OrdersPage() {
             {t("orders.unauthMessage")}
           </p>
 
-          <Link
-            href="/login"
-            className="inline-block rounded-xl bg-[var(--theme-primary)] px-5 py-3 font-semibold text-white transition hover:bg-[var(--theme-primary-hover)]"
-          >
-            {t("orders.login")}
-          </Link>
+          <StoreButton href="/login">
+          {t("orders.login")}
+        </StoreButton>
         </div>
       </main>
     );
@@ -200,22 +199,17 @@ export default function OrdersPage() {
       dir={isRTL ? "rtl" : "ltr"}
       className="mx-auto max-w-5xl px-5 py-10"
     >
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-black text-[var(--theme-primary)]">
-            {t("orders.title")}
-          </h1>
-
-          <p className="mt-2 text-sm text-[var(--theme-muted)]">
-            {t("orders.count").replace(
-              "{count}",
-              orders.length.toLocaleString(locale)
-            )}
-          </p>
-        </div>
-
-        <BackToStoreButton t={t} translationKey="orders.backToStore" />
-      </div>
+      <PageHeader
+        variant="orders"
+        title={t("orders.title")}
+        description={t("orders.count").replace(
+          "{count}",
+          orders.length.toLocaleString(locale)
+        )}
+        statsValue={orders.length.toLocaleString(locale)}
+        statsLabel={t("orders.title")}
+        actions={<BackToStoreButton t={t} translationKey="orders.backToStore" />}
+      />
 
       {error && (
         <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -233,7 +227,6 @@ export default function OrdersPage() {
             {t("orders.emptyMessage")}
           </p>
 
-          <BackToStoreButton t={t} translationKey="orders.backToStore" />
         </div>
       ) : (
         <div className="space-y-5">
@@ -307,24 +300,20 @@ export default function OrdersPage() {
                   </div>
 
                   <div className="flex flex-col gap-2 sm:flex-row">
-                    <Link
-                      href={`/orders/${order.id}`}
-                      className="rounded-xl bg-[var(--theme-primary)] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[var(--theme-primary-hover)]"
-                    >
-                      {t("orders.viewDetails")}
-                    </Link>
+                    <StoreButton href={`/orders/${order.id}`} className="w-full">{t("orders.viewDetails")}</StoreButton>
 
-                    {canCancel && (
-                      <button
+                      {canCancel && (
+                      <StoreButton
                         type="button"
                         onClick={() => handleCancel(order)}
                         disabled={isCancelling}
+                        variant="danger"
                         className="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {isCancelling
                           ? t("orders.cancelling")
                           : t("orders.cancel")}
-                      </button>
+                      </StoreButton>
                     )}
                   </div>
                 </div>

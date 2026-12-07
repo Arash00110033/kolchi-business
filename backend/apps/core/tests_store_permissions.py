@@ -189,3 +189,54 @@ class StorePermissionTests(TestCase):
                 "products",
             )
         )
+
+    def test_anonymous_user_has_no_permissions(self):
+        class AnonymousUser:
+            is_authenticated = False
+
+        anonymous = AnonymousUser()
+        self.assertEqual(get_store_permissions(anonymous, self.store), set())
+        self.assertFalse(has_store_permission(anonymous, self.store, "products"))
+
+    def test_missing_user_or_store_has_no_permissions(self):
+        self.assertEqual(get_store_permissions(None, self.store), set())
+        self.assertEqual(get_store_permissions(self.admin, None), set())
+        self.assertFalse(has_store_permission(None, self.store, "products"))
+        self.assertFalse(has_store_permission(self.admin, None, "products"))
+
+    def test_user_without_membership_has_no_permissions(self):
+        self.assertEqual(get_store_permissions(self.other_owner, self.store), set())
+        self.assertFalse(has_store_permission(self.other_owner, self.store, "products"))
+
+    def test_unknown_permission_codes_are_filtered(self):
+        StoreMembershipPermission.objects.create(
+            membership=self.admin_membership,
+            code="products",
+        )
+        StoreMembershipPermission.objects.create(
+            membership=self.admin_membership,
+            code="not_a_real_permission",
+        )
+        self.assertEqual(get_store_permissions(self.admin, self.store), {"products"})
+
+    def test_inactive_store_returns_no_permissions_from_both_functions(self):
+        StoreMembershipPermission.objects.create(
+            membership=self.admin_membership,
+            code="products",
+        )
+        self.store.is_active = False
+        self.store.save(update_fields=["is_active"])
+        self.assertEqual(get_store_permissions(self.admin, self.store), set())
+        self.assertFalse(has_store_permission(self.admin, self.store, "products"))
+
+    def test_superuser_has_all_permissions(self):
+        superuser = User.objects.create_superuser(
+            username="permission-superuser",
+            email="permission-superuser@test.local",
+            password="StrongPass123!",
+        )
+        self.assertEqual(
+            get_store_permissions(superuser, self.store),
+            set(STORE_PERMISSION_DEFINITIONS),
+        )
+        self.assertTrue(has_store_permission(superuser, self.store, "products"))

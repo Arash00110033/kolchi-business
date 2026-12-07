@@ -5,6 +5,7 @@ import { getLocalizedErrorMessage } from "@/utils/errorMessage";
 
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductInfo from "@/components/product/ProductInfo";
+import StoreButton from "@/components/common/StoreButton";
 import ProductLoading from "@/components/product/ProductLoading";
 
 import authService from "@/services/auth.service";
@@ -15,12 +16,29 @@ function normalizeProduct(product) {
 
   const stock = Number(product.stock || 0);
 
-  const images =
+  const rawImages =
     Array.isArray(product.images) && product.images.length > 0
       ? product.images.filter(Boolean)
       : product.image_url
         ? [product.image_url]
         : [];
+
+  const images = rawImages.map((image) => {
+    const item = typeof image === "object" && image !== null ? image : {};
+    const src = typeof image === "string"
+      ? image
+      : item.src || item.large_url || item.medium_url || item.thumbnail_url || item.image_url || "";
+
+    if (!src) return null;
+
+    return {
+      ...item,
+      src,
+      thumbnail_url: item.thumbnail_url || src,
+      medium_url: item.medium_url || src,
+      large_url: item.large_url || src,
+    };
+  }).filter(Boolean);
 
   return {
     ...product,
@@ -160,7 +178,7 @@ export default function ProductDetails({
     >
       <div className="mx-auto max-w-[1400px]">
         <div className="mb-6 flex items-center justify-between gap-4">
-          <button
+          <StoreButton
             type="button"
             onClick={() => {
               if (window.history.length > 1) {
@@ -169,16 +187,14 @@ export default function ProductDetails({
                 router.push("/");
               }
             }}
-            className="group inline-flex items-center gap-2 rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] px-5 py-2.5 text-sm font-bold text-[var(--theme-foreground)] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            className="group"
           >
             <span
               aria-hidden="true"
               className="text-lg transition-transform group-hover:-translate-x-0.5"
-            >
-              ←
-            </span>
+            >←</span>
             <span>{t("common.back")}</span>
-          </button>
+          </StoreButton>
 
           {normalizedProduct.category_name && (
             <span className="rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] px-4 py-2 text-xs font-bold text-[var(--theme-muted)] shadow-sm">

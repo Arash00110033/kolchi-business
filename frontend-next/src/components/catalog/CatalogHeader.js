@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { useI18n } from "@/i18n";
 
 export default function CatalogHeader({
@@ -15,8 +15,7 @@ export default function CatalogHeader({
 
         <div>
           <span className="text-sm font-medium text-[var(--theme-secondary)]">
-            Kolchi Store
-          </span>
+</span>
 
           <h1 className="mt-1 text-3xl font-black text-[var(--theme-foreground)] sm:text-4xl">
             {t("common.store")}

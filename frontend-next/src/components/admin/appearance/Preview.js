@@ -1,3 +1,4 @@
+import StoreButton from "@/components/common/StoreButton";
 import { useStore } from "@/context/StoreContext";
 
 export default function Preview({
@@ -27,12 +28,29 @@ export default function Preview({
       ? "border border-[var(--theme-border)] shadow-none"
       : "border border-[var(--theme-border)] shadow-md";
 
-  const buttonClass =
-    buttonStyle === "outline"
-      ? "border-2 border-[var(--theme-primary)] bg-transparent text-[var(--theme-primary)]"
-      : "bg-[var(--theme-primary)] text-white";
 
   const previewProduct = storeProducts[0] || null;
+  const previewVariables = {
+    "--theme-background": theme.colors.background,
+    "--theme-surface": theme.colors.surface,
+    "--theme-surface-muted": theme.colors.surfaceMuted,
+    "--theme-foreground": theme.colors.foreground,
+    "--theme-primary": theme.colors.primary,
+    "--theme-primary-hover": theme.colors.primaryHover,
+    "--theme-hero": theme.colors.hero,
+    "--theme-secondary": theme.colors.secondary,
+    "--theme-border": theme.colors.border,
+    "--theme-muted": theme.colors.muted,
+    "--theme-success": theme.colors.success,
+    "--theme-danger": theme.colors.danger,
+    "--theme-radius": theme.shape.radius,
+    "--theme-radius-small": theme.shape.radiusSmall,
+    "--theme-radius-large": theme.shape.radiusLarge,
+    "--theme-max-width": theme.layout?.maxWidth || "1540px",
+    "--theme-font-family":
+      theme.typography?.fontFamily || "Arial, Helvetica, sans-serif",
+  };
+
 
   const formatPrice = (price) => {
     if (price === undefined || price === null || price === "") {
@@ -80,7 +98,7 @@ export default function Preview({
             color: "#fff",
           }}
         >
-          نمونه {activeHighlight === "cardStyle" ? "سبک کارت" : "Radius"}
+          نمونه {activeHighlight === "cardStyle" ? "سبک کارت" : "گوشه‌ها"}
         </span>
       )}
 
@@ -99,23 +117,14 @@ export default function Preview({
           {formatPrice(price)}
         </div>
 
-        <button
+        <StoreButton
+          theme={theme}
+          variant="custom"
           type="button"
-          className={`mt-4 w-full rounded-[var(--theme-radius-small)] px-3 py-2 text-sm font-bold transition ${buttonClass}`}
-          style={{
-            backgroundColor:
-              buttonStyle === "outline"
-                ? "transparent"
-                : theme.colors.primary,
-            color:
-              buttonStyle === "outline"
-                ? theme.colors.primary
-                : "#fff",
-            borderColor: theme.colors.primary,
-          }}
+          className="mt-4 w-full"
         >
           افزودن به سبد
-        </button>
+        </StoreButton>
       </div>
     </div>
   );
@@ -136,25 +145,6 @@ export default function Preview({
     "--theme-max-width": theme.layout?.maxWidth || "1540px",
   };
 
-  const previewButtonStyle = (keys = []) => ({
-    backgroundColor:
-      buttonStyle === "outline"
-        ? "transparent"
-        : theme.colors.primary,
-    color:
-      buttonStyle === "outline"
-        ? theme.colors.primary
-        : "#ffffff",
-    border: `2px solid ${theme.colors.primary}`,
-    borderRadius: theme.shape.radiusSmall,
-    ...(keys.includes(activeHighlight)
-      ? {
-          outline: `3px solid ${theme.colors.secondary}`,
-          outlineOffset: "4px",
-          boxShadow: `0 0 0 8px ${theme.colors.secondary}26`,
-        }
-      : {}),
-  });
 
   return (
     <div
@@ -226,13 +216,12 @@ export default function Preview({
                 این بخش با رنگ «بخش شعار» کنترل می‌شود.
               </p>
 
-              <button
+              <StoreButton theme={theme} variant="custom"
                 type="button"
-                className="mt-6 px-5 py-3 font-bold transition"
-                style={previewButtonStyle(["primary", "buttonStyle"])}
+                className="mt-6"
               >
                 مشاهده محصولات
-              </button>
+              </StoreButton>
             </div>
 
             {storeCategories.length > 0 && (
@@ -275,12 +264,47 @@ export default function Preview({
                 className="mt-2 text-sm"
                 style={{ color: theme.colors.muted }}
               >
-                برای نمایش تفاوت Surface و Surface Muted
+                برای نمایش تفاوت سطح اصلی و سطح کم‌رنگ
               </div>
             </div>
           </div>
         )}
 
+        {page === "categories" && (
+          <div className="p-5">
+            <h1 className="text-2xl font-black">دسته‌بندی‌ها</h1>
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {storeCategories.slice(0, 12).map((category) => (
+                <div
+                  key={category.id}
+                  className={`p-5 ${cardClass}`}
+                  style={{
+                    borderRadius: theme.shape.radius,
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.border,
+                  }}
+                >
+                  <div className="font-bold">{category.name}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {page === "products" && (
+          <div className="p-5">
+            <h1 className="text-2xl font-black">محصولات</h1>
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {storeProducts.slice(0, 12).map((product) => (
+                <Product
+                  key={product.id}
+                  name={product.name}
+                  price={product.price}
+                />
+              ))}
+            </div>
+          </div>
+        )}
         {/* PRODUCT */}
         {page === "product" && (
           <div className="grid gap-6 p-5 md:grid-cols-2">
@@ -319,13 +343,12 @@ export default function Preview({
                 {productPrice}
               </div>
 
-              <button
+              <StoreButton theme={theme} variant="custom"
                 type="button"
-                className="mt-6 w-full px-5 py-3 font-bold transition"
-                style={previewButtonStyle(["primary", "buttonStyle"])}
+                className="mt-6 w-full"
               >
                 افزودن به سبد خرید
-              </button>
+              </StoreButton>
             </div>
           </div>
         )}
@@ -357,13 +380,12 @@ export default function Preview({
                 <span>{productPrice}</span>
               </div>
 
-              <button
+              <StoreButton theme={theme} variant="custom"
                 type="button"
-                className="mt-5 w-full px-5 py-3 font-bold transition"
-                style={previewButtonStyle(["primary", "buttonStyle"])}
+                className="mt-5 w-full"
               >
                 ادامه پرداخت
-              </button>
+              </StoreButton>
             </div>
           </div>
         )}

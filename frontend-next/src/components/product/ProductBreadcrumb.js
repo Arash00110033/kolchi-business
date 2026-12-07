@@ -1,4 +1,5 @@
 import { useRouter } from "next/router";
+import StoreButton from "@/components/common/StoreButton";
 
 export default function ProductBreadcrumb({ product }) {
   const router = useRouter();
@@ -12,13 +13,13 @@ export default function ProductBreadcrumb({ product }) {
       aria-label="مسیر صفحه"
       className="mb-7 flex min-w-0 items-center gap-1.5 overflow-hidden text-sm"
     >
-      <button
+      <StoreButton
         type="button"
         onClick={() => router.push("/")}
-        className="shrink-0 rounded-lg px-2 py-1.5 font-medium text-[var(--theme-muted)] transition-all duration-200 hover:bg-[var(--theme-background)] hover:text-[var(--theme-primary)]"
+        className="shrink-0 px-2 py-1.5 font-medium kolchi-button-glow"
       >
         خانه
-      </button>
+      </StoreButton>
 
       <span
         className="shrink-0 px-0.5 text-[var(--theme-border)]"
@@ -27,13 +28,13 @@ export default function ProductBreadcrumb({ product }) {
         /
       </span>
 
-      <button
+      <StoreButton
         type="button"
         onClick={() => router.push("/")}
-        className="shrink-0 rounded-lg px-2 py-1.5 font-medium text-[var(--theme-muted)] transition-all duration-200 hover:bg-[var(--theme-background)] hover:text-[var(--theme-primary)]"
+        className="shrink-0 px-2 py-1.5 font-medium kolchi-button-glow"
       >
         فروشگاه
-      </button>
+      </StoreButton>
 
       <span
         className="shrink-0 px-0.5 text-[var(--theme-border)]"

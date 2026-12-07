@@ -29,5 +29,31 @@ export function getLocalizedErrorMessage(error, t, fallbackKey) {
     (value) => typeof value === "string" && value.trim()
   );
 
-  return message?.trim() || t(fallbackKey);
+  if (message?.trim()) {
+    return message.trim();
+  }
+
+  const raw = JSON.stringify(data || error?.message || "").toLowerCase();
+
+  if (raw.includes("required")) {
+    return "این فیلد الزامی است.";
+  }
+
+  if (raw.includes("already exists") || raw.includes("unique")) {
+    return "این مقدار قبلاً ثبت شده است.";
+  }
+
+  if (raw.includes("email")) {
+    return "ایمیل معتبر نیست.";
+  }
+
+  if (raw.includes("password")) {
+    return "رمز عبور معتبر نیست.";
+  }
+
+  if (raw.includes("invalid")) {
+    return "مقدار واردشده معتبر نیست.";
+  }
+
+  return t(fallbackKey);
 }

@@ -1,5 +1,6 @@
 import { useRouter } from "next/router";
 import { useI18n } from "@/i18n";
+import StoreButton from "@/components/common/StoreButton";
 
 export default function ProductInfo({
   product,
@@ -19,7 +20,8 @@ export default function ProductInfo({
     return null;
   }
 
-  const isAvailable = Boolean(product.available);
+  const stock = Number(product.stock ?? 0);
+  const isAvailable = Boolean(product.available) && Number.isFinite(stock) && stock > 0;
   const price = Number(product.price || 0);
 
   return (
@@ -90,32 +92,16 @@ export default function ProductInfo({
             {t("common.quantity")}
           </span>
 
-          <div className="flex w-fit items-center overflow-hidden rounded-2xl border border-[var(--theme-border)] bg-white">
-            <button
-              type="button"
-              onClick={onDecrease}
-              disabled={quantity <= 1 || addingToCart}
-              className="flex h-12 w-12 items-center justify-center text-xl text-[var(--theme-primary)] transition hover:bg-[var(--theme-background)] disabled:cursor-not-allowed disabled:opacity-40"
-              aria-label={t("common.decrease")}
-            >
-              −
-            </button>
-
-            <span className="flex h-12 min-w-12 items-center justify-center border-x border-[var(--theme-border)] text-sm font-bold text-[var(--theme-foreground)]">
+          <div className="flex w-fit items-center gap-1 rounded-2xl border border-[var(--theme-border)] bg-white p-1">
+            <StoreButton onClick={onDecrease} disabled={quantity <= 1 || addingToCart} className="!h-9 !w-9 !min-h-0 !border-0 !shadow-none !rounded-xl !p-0 text-lg" aria-label={t("common.decrease")}>
+              {"\u2212"}
+            </StoreButton>
+            <span className="flex h-9 min-w-10 items-center justify-center rounded-lg bg-gray-50 px-3 text-base font-semibold tabular-nums text-[var(--theme-foreground)]">
               {quantity}
             </span>
-
-            <button
-              type="button"
-              onClick={onIncrease}
-              disabled={
-                quantity >= product.stock || addingToCart
-              }
-              className="flex h-12 w-12 items-center justify-center text-xl text-[var(--theme-primary)] transition hover:bg-[var(--theme-background)] disabled:cursor-not-allowed disabled:opacity-40"
-              aria-label={t("common.increase")}
-            >
+            <StoreButton onClick={onIncrease} disabled={quantity >= stock || addingToCart} className="!h-9 !w-9 !min-h-0 !border-0 !shadow-none !rounded-xl !p-0 text-lg" aria-label={t("common.increase")}>
               +
-            </button>
+            </StoreButton>
           </div>
         </div>
       )}
@@ -127,21 +113,13 @@ export default function ProductInfo({
           </div>
 
           <div className="mt-3 flex gap-3">
-            <button
-              type="button"
-              onClick={() => router.push("/cart")}
-              className="flex-1 rounded-xl bg-[var(--theme-primary)] px-4 py-3 text-sm font-bold text-white transition hover:bg-[var(--theme-primary-hover)]"
-            >
+                        <StoreButton onClick={() => router.push("/cart")} className="flex-1">
               {t("common.viewCart")}
-            </button>
+            </StoreButton>
 
-            <button
-              type="button"
-              onClick={() => router.push("/")}
-              className="flex-1 rounded-xl border border-[var(--theme-primary)] px-4 py-3 text-sm font-bold text-[var(--theme-primary)] transition hover:bg-[var(--theme-background)]"
-            >
+                        <StoreButton onClick={() => router.push("/")} className="flex-1">
               {t("common.continueShopping")}
-            </button>
+            </StoreButton>
           </div>
         </>
       )}
@@ -150,28 +128,15 @@ export default function ProductInfo({
         <div className="mt-5 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
           {cartError}
 
-          <button
-            type="button"
-            onClick={() => router.push("/login")}
-            className="mt-3 w-full rounded-xl bg-[var(--theme-primary)] px-4 py-3 text-sm font-bold text-white transition hover:bg-[var(--theme-primary-hover)]"
-          >
+                    <StoreButton onClick={() => router.push("/login")} className="mt-3 w-full">
             {t("common.login")}
-          </button>
+          </StoreButton>
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={onAddToCart}
-        disabled={!isAvailable || addingToCart}
-        className="mt-6 h-14 w-full rounded-2xl bg-[var(--theme-primary)] px-6 text-base font-bold text-white transition hover:bg-[var(--theme-primary-hover)] disabled:cursor-not-allowed disabled:bg-[var(--theme-muted)]"
-      >
-        {addingToCart
-          ? t("common.adding")
-          : isAvailable
-            ? t("common.addToCart")
-            : t("common.unavailableProduct")}
-      </button>
+            <StoreButton onClick={onAddToCart} disabled={!isAvailable || addingToCart} className="mt-6 w-full">
+        {addingToCart ? t("common.adding") : isAvailable ? t("common.addToCart") : t("common.unavailableProduct")}
+      </StoreButton>
     </div>
   );
 }

@@ -3,6 +3,7 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from apps.catalog.models import Category, Product
+from apps.inventory.models import InventoryItem, InventoryTransaction
 from apps.stores.models import Store, StoreMembership
 
 from .models import Order, OrderItem
@@ -100,6 +101,60 @@ class AdminOrderAPITests(TestCase):
             f"/api/v1/admin/stores/{self.store_a.id}/orders/"
             f"{suffix}"
         )
+
+    def create_admin(self, with_permission=False):
+        from apps.stores.models import StoreMembershipPermission
+        admin = User.objects.create_user(
+            username="order_admin_test_user",
+            email="order-admin-test-user@test.local",
+            password="TestPassword123!",
+        )
+        membership = StoreMembership.objects.create(
+            store=self.store_a,
+            user=admin,
+            role=StoreMembership.Role.ADMIN,
+        )
+        if with_permission:
+            StoreMembershipPermission.objects.create(
+                membership=membership, code="orders"
+            )
+        return admin
+
+    def test_admin_without_orders_permission_cannot_list(self):
+        admin = self.create_admin()
+        self.auth(admin)
+        response = self.client.get(self.url())
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_with_orders_permission_can_list(self):
+        admin = self.create_admin(with_permission=True)
+        self.auth(admin)
+        response = self.client.get(self.url())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['count'], 1)
+
+    def test_admin_without_orders_permission_cannot_change_status(self):
+        admin = self.create_admin()
+        self.auth(admin)
+        response = self.client.patch(
+            self.url(f"{self.order.id}/status/"),
+            {'status': Order.Status.CONFIRMED},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PENDING)
+
+    def test_admin_with_orders_permission_can_confirm_order(self):
+        admin = self.create_admin(with_permission=True)
+        self.auth(admin)
+        response = self.client.patch(
+            self.url(f"{self.order.id}/status/"),
+            {'status': Order.Status.CONFIRMED},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['status'], Order.Status.CONFIRMED)
 
     def test_owner_can_list_orders(self):
         self.auth(self.owner_a)
@@ -214,8 +269,61 @@ class AdminOrderAPITests(TestCase):
         )
 
         self.product.refresh_from_db()
-
         self.assertEqual(self.product.stock, 10)
+
+        inventory_item = InventoryItem.objects.get(
+            product=self.product,
+        )
+        self.assertEqual(inventory_item.quantity, 10)
+
+        return_transactions = InventoryTransaction.objects.filter(
+            inventory_item=inventory_item,
+            transaction_type=InventoryTransaction.TransactionType.RETURN,
+            reference=f"ORDER-{self.order.id}",
+        )
+        self.assertEqual(return_transactions.count(), 1)
+
+        return_transaction = return_transactions.get()
+        self.assertEqual(return_transaction.quantity, 2)
+        self.assertEqual(return_transaction.quantity_before, 8)
+        self.assertEqual(return_transaction.quantity_after, 10)
+
+    def test_admin_cannot_cancel_order_twice_or_restore_stock_twice(self):
+        self.auth(self.owner_a)
+
+        self.product.stock = 8
+        self.product.save(update_fields=["stock", "updated_at"])
+
+        first_response = self.client.patch(
+            self.url(f"{self.order.id}/status/"),
+            {"status": Order.Status.CANCELLED},
+            format="json",
+        )
+        self.assertEqual(first_response.status_code, 200)
+
+        second_response = self.client.patch(
+            self.url(f"{self.order.id}/status/"),
+            {"status": Order.Status.CANCELLED},
+            format="json",
+        )
+        self.assertEqual(second_response.status_code, 400)
+
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 10)
+
+        inventory_item = InventoryItem.objects.get(
+            product=self.product,
+        )
+        self.assertEqual(inventory_item.quantity, 10)
+
+        self.assertEqual(
+            InventoryTransaction.objects.filter(
+                inventory_item=inventory_item,
+                transaction_type=InventoryTransaction.TransactionType.RETURN,
+                reference=f"ORDER-{self.order.id}",
+            ).count(),
+            1,
+        )
 
     def test_admin_cannot_change_total(self):
         self.auth(self.owner_a)

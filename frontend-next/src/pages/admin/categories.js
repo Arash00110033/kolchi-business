@@ -1,3 +1,4 @@
+import StoreButton from "@/components/common/StoreButton";
 import { useStore } from "@/context/StoreContext";
 import { useI18n } from "@/i18n";
 import { getLocalizedErrorMessage } from "@/utils/errorMessage";
@@ -242,6 +243,8 @@ export default function AdminCategoriesPage() {
             "adminCategories.deleteError"
           )
         );
+      } else {
+        setError(t("adminCategories.deleteError"));
       }
   }
   }
@@ -331,13 +334,13 @@ export default function AdminCategoriesPage() {
                   </div>
 
                   {editingId && (
-                    <button
+                    <StoreButton variant="custom"
                       type="button"
                       onClick={resetForm}
                       className="rounded-xl border border-[var(--theme-border)] px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5 hover:border-[var(--theme-primary)]"
                     >
                       {t("adminCategories.cancel")}
-                    </button>
+                    </StoreButton>
                   )}
                 </div>
 
@@ -427,7 +430,7 @@ export default function AdminCategoriesPage() {
                     />
                   </label>
 
-                  <button
+                  <StoreButton variant="custom"
                     type="submit"
                     disabled={saving}
                     className="w-full rounded-2xl bg-[var(--theme-primary)] px-5 py-4 text-sm font-black text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50"
@@ -437,67 +440,13 @@ export default function AdminCategoriesPage() {
                       : editingId
                         ? t("adminCategories.saveChanges")
                         : t("adminCategories.createCategory")}
-                  </button>
+                  </StoreButton>
 
                 </form>
               </section>
 
               {/* Right Panel */}
               <aside className="space-y-6">
-
-                {/* Preview */}
-                <section className="overflow-hidden rounded-[28px] border border-[var(--theme-border)] bg-[var(--theme-background)] shadow-sm">
-
-                  <div className="border-b border-[var(--theme-border)] px-6 py-5">
-                    <div className="text-[10px] font-black tracking-[0.2em] text-[var(--theme-muted)]">
-                      LIVE PREVIEW
-                    </div>
-
-                    <h2 className="mt-2 text-lg font-black">
-                      {t("adminCategories.previewTitle")}
-                    </h2>
-                  </div>
-
-                  <div className="p-6">
-                    <div className="rounded-[24px] border border-[var(--theme-border)] p-6 shadow-inner">
-
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-xs font-bold text-[var(--theme-muted)]">
-                          {t("adminCategories.previewCategory")}
-                        </span>
-
-                        <span
-                          className={
-                            form.is_active
-                              ? "rounded-full bg-[var(--theme-primary)] px-3 py-1 text-xs font-bold text-white"
-                              : "rounded-full bg-black/5 px-3 py-1 text-xs font-bold text-[var(--theme-muted)]"
-                          }
-                        >
-                          {form.is_active
-                            ? t("adminCategories.previewActive")
-                            : t("adminCategories.previewInactive")}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-6 break-words text-2xl font-black">
-                        {form.name || t("adminCategories.previewName")}
-                      </h3>
-
-                      <p
-                        dir="ltr"
-                        className="mt-2 break-all text-xs text-[var(--theme-muted)]"
-                      >
-                        /{form.slug || "category-slug"}
-                      </p>
-
-                      <p className="mt-5 break-words text-sm leading-7 text-[var(--theme-muted)]">
-                        {form.description ||
-                          t("adminCategories.previewDescription")}
-                      </p>
-
-                    </div>
-                  </div>
-                </section>
 
                 {/* Category List */}
                 <section className="rounded-[28px] border border-[var(--theme-border)] bg-[var(--theme-background)] p-6 shadow-sm">
@@ -571,38 +520,43 @@ export default function AdminCategoriesPage() {
     >
       <div className="mx-auto max-w-[1400px]">
         <header className="mb-8">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="mb-5 text-sm font-bold text-[var(--theme-muted)] transition hover:text-[var(--theme-foreground)]"
-          >
-            {isRTL ? "←" : "→"} {t("adminCategories.backToManagement")}
-          </button>
-
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="mb-2 text-xs font-bold tracking-widest text-[var(--theme-muted)]">
-                ADMIN / CATALOG
-              </p>
-
+          <div className="flex flex-col-reverse gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-col items-start gap-3">
+                <p className="text-xs font-bold tracking-widest text-[var(--theme-muted)]">
+                  {t("adminCategories.managementPanel")}
+                </p>
+                <StoreButton href="/admin">
+                  {t("adminCategories.backToManagement")}
+                </StoreButton>
+              </div>
+              <div
+                className="min-w-[110px] rounded-2xl border px-5 py-4 text-center"
+                style={{
+                  borderColor: "var(--theme-border)",
+                  background: "var(--theme-background)",
+                }}
+              >
+                <div
+                  className="text-2xl font-bold"
+                  style={{ color: "var(--theme-primary)" }}
+                >
+                  {categories.length}
+                </div>
+                <div
+                  className="mt-1 text-xs"
+                  style={{ color: "var(--theme-muted)" }}
+                >
+                  {t("adminCategories.categoryCount")}
+                </div>
+              </div>
+            </div>
+            <div className="max-w-2xl">
               <h1 className="text-3xl font-black text-[var(--theme-foreground)]">
                 {t("adminCategories.title")}
               </h1>
-
-              <p className="mt-2 text-sm text-[var(--theme-muted)]">
-                {t("adminCategories.managementPanel")}
-              </p>
             </div>
-
-            <button
-              type="button"
-              onClick={startCreate}
-              className="rounded-2xl bg-[var(--theme-foreground)] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:shadow-md"
-            >
-              + {t("adminCategories.newCategory")}
-            </button>
-          </div>
-        </header>
+          </div></header>
 
         {error && (
           <div
@@ -631,13 +585,13 @@ export default function AdminCategoriesPage() {
                   {t("adminCategories.empty")}
                 </p>
 
-                <button
+                <StoreButton variant="custom"
                   type="button"
                   onClick={startCreate}
                   className="mt-3 text-sm font-bold underline underline-offset-4"
                 >
                   {t("adminCategories.newCategory")}
-                </button>
+                </StoreButton>
               </div>
             ) : (
               <div className="space-y-3">
@@ -684,21 +638,21 @@ export default function AdminCategoriesPage() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <button
+                      <StoreButton variant="custom"
                         type="button"
                         onClick={() => startEdit(category)}
                         className="rounded-xl border border-[var(--theme-border)] px-4 py-2 text-xs font-bold transition hover:bg-black/5"
                       >
                         {t("adminCategories.edit")}
-                      </button>
+                      </StoreButton>
 
-                      <button
+                      <StoreButton variant="custom"
                         type="button"
                         onClick={() => handleDelete(category)}
                         className="rounded-xl border border-red-100 px-4 py-2 text-xs font-bold text-red-600 transition hover:bg-red-50"
                       >
                         {t("adminCategories.delete")}
-                      </button>
+                      </StoreButton>
                     </div>
                   </div>
                 ))}
@@ -710,7 +664,7 @@ export default function AdminCategoriesPage() {
             <section className="rounded-[28px] border border-[var(--theme-border)] bg-white p-6 shadow-sm">
               <div className="mb-5">
                 <p className="text-xs font-bold tracking-widest text-[var(--theme-muted)]">
-                  {editingId ? "EDIT CATEGORY" : "NEW CATEGORY"}
+                  {editingId ? "ویرایش دسته‌بندی" : "دسته‌بندی جدید"}
                 </p>
 
                 <h2 className="mt-1 text-xl font-black text-[var(--theme-foreground)]">
@@ -775,7 +729,7 @@ export default function AdminCategoriesPage() {
                   />
                 </label>
 
-                <button
+                <StoreButton variant="custom"
                   type="button"
                   onClick={toggleActive}
                   className={`flex w-full items-center justify-between rounded-2xl p-4 text-right transition ${
@@ -811,10 +765,10 @@ export default function AdminCategoriesPage() {
                       }`}
                     />
                   </span>
-                </button>
+                </StoreButton>
 
                 <div className="flex gap-2 pt-2">
-                  <button
+                  <StoreButton variant="custom"
                     type="submit"
                     disabled={saving}
                     className="flex-1 rounded-2xl bg-[var(--theme-foreground)] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
@@ -824,59 +778,19 @@ export default function AdminCategoriesPage() {
                       : editingId
                         ? t("adminCategories.saveChanges")
                         : t("adminCategories.createCategory")}
-                  </button>
+                  </StoreButton>
 
                   {editingId && (
-                    <button
+                    <StoreButton variant="custom"
                       type="button"
                       onClick={startCreate}
                       className="rounded-2xl border border-[var(--theme-border)] px-4 py-3 text-sm font-bold transition hover:bg-black/5"
                     >
                       {t("adminCategories.cancel")}
-                    </button>
+                    </StoreButton>
                   )}
                 </div>
               </form>
-            </section>
-
-            <section className="overflow-hidden rounded-[28px] border border-[var(--theme-border)] bg-white shadow-sm">
-              <div className="border-b border-[var(--theme-border)] px-6 py-4">
-                <p className="text-xs font-bold tracking-widest text-[var(--theme-muted)]">
-                  LIVE PREVIEW
-                </p>
-              </div>
-
-              <div className="p-6">
-                <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-background)] p-5">
-                  <span
-                    className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
-                      form.is_active
-                        ? "bg-white"
-                        : "bg-black/5 text-[var(--theme-muted)]"
-                    }`}
-                  >
-                    {form.is_active
-                      ? t("adminCategories.previewActive")
-                      : t("adminCategories.previewInactive")}
-                  </span>
-
-                  <h3 className="mt-4 text-xl font-black">
-                    {form.name || t("adminCategories.previewName")}
-                  </h3>
-
-                  <p
-                    dir="ltr"
-                    className="mt-1 text-xs text-[var(--theme-muted)]"
-                  >
-                    /{form.slug || "category-slug"}
-                  </p>
-
-                  <p className="mt-3 text-sm leading-7 text-[var(--theme-muted)]">
-                    {form.description ||
-                      t("adminCategories.previewDescription")}
-                  </p>
-                </div>
-              </div>
             </section>
           </aside>
         </div>

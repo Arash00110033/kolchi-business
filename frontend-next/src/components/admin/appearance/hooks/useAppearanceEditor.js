@@ -131,22 +131,6 @@ export default function useAppearanceEditor({
         ...theme.components,
         ...(preset.components || {}),
       },
-      header: {
-        ...theme.header,
-        ...(preset.header || {}),
-      },
-      hero: {
-        ...theme.hero,
-        ...(preset.hero || {}),
-      },
-      background: {
-        ...theme.background,
-        ...(preset.background || {}),
-      },
-      assets: {
-        ...theme.assets,
-        ...(preset.assets || {}),
-      },
     });
 
     setHistory((items) => [...items.slice(-19), snapshot]);

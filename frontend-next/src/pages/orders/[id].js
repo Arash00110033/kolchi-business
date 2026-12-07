@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
+import BackToStoreButton from "@/components/common/BackToStoreButton";
+import StoreButton from "@/components/common/StoreButton";
 
 import useAuth from "@/hooks/useAuth";
 import authService from "@/services/auth.service";
@@ -22,30 +24,57 @@ const TRACKING_STEPS = [
   {
     status: "pending",
     labelKey: "pending",
-    icon: "🛍️",
+    icon: "bag",
   },
   {
     status: "confirmed",
     labelKey: "confirmed",
-    icon: "✓",
+    icon: "check",
   },
   {
     status: "paid",
     labelKey: "paid",
-    icon: "💳",
+    icon: "card",
   },
   {
     status: "shipped",
     labelKey: "shipped",
-    icon: "🏍️",
+    icon: "truck",
   },
   {
     status: "delivered",
     labelKey: "delivered",
-    icon: "📦",
+    icon: "package",
   },
 ];
 
+function TrackingIcon({ name, className = "h-6 w-6" }) {
+  const common = {
+    className,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": true,
+  };
+
+  switch (name) {
+    case "bag":
+      return <svg {...common}><path d="M5 8h14l1 12H4L5 8Z" /><path d="M9 9V6a3 3 0 0 1 6 0v3" /></svg>;
+    case "check":
+      return <svg {...common}><path d="m5 12 4 4L19 6" /></svg>;
+    case "card":
+      return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3 10h18M7 15h4" /></svg>;
+    case "truck":
+      return <svg {...common}><path d="M3 6h11v12H3z" /><path d="M14 10h4l3 4v4h-7" /><circle cx="7.5" cy="18" r="1.8" /><circle cx="17.5" cy="18" r="1.8" /></svg>;
+    case "package":
+      return <svg {...common}><path d="m3 7 9-4 9 4-9 5-9-5Z" /><path d="M3 7v10l9 4 9-4V7M12 12v9" /></svg>;
+    default:
+      return null;
+  }
+}
 const TRACKING_INDEX = {
   pending: 0,
   confirmed: 1,
@@ -111,7 +140,7 @@ export default function OrderDetailPage() {
     return (
       <main
         dir={isRTL ? "rtl" : "ltr"}
-        className="mx-auto max-w-4xl px-5 py-10"
+        className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12"
       >
         <p className="text-[var(--theme-muted)]">
           {t("orderDetail.loading")}
@@ -124,9 +153,9 @@ export default function OrderDetailPage() {
     return (
       <main
         dir={isRTL ? "rtl" : "ltr"}
-        className="mx-auto max-w-4xl px-5 py-10"
+        className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12"
       >
-        <div className="rounded-3xl border border-[var(--theme-border)] bg-white p-8 text-center shadow-sm">
+        <div className="rounded-[var(--theme-radius-large)] border border-[var(--theme-border)] bg-[var(--theme-surface)] p-8 text-center shadow-sm">
           <h1 className="mb-3 text-2xl font-black text-[var(--theme-primary)]">
             {t("orderDetail.title")}
           </h1>
@@ -135,12 +164,9 @@ export default function OrderDetailPage() {
             {t("orderDetail.loginMessage")}
           </p>
 
-          <Link
-            href="/login"
-            className="inline-block rounded-xl bg-[var(--theme-primary)] px-5 py-3 font-semibold text-white transition hover:bg-[var(--theme-primary-hover)]"
-          >
+          <StoreButton href="/login">
             {t("orderDetail.login")}
-          </Link>
+          </StoreButton>
         </div>
       </main>
     );
@@ -150,7 +176,7 @@ export default function OrderDetailPage() {
     return (
       <main
         dir={isRTL ? "rtl" : "ltr"}
-        className="mx-auto max-w-4xl px-5 py-10"
+        className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12"
       >
         <div className="rounded-3xl border border-red-200 bg-red-50 p-8 text-center">
           <p className="font-semibold text-red-700">
@@ -158,19 +184,11 @@ export default function OrderDetailPage() {
           </p>
 
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Link
-              href="/orders"
-              className="rounded-xl bg-[var(--theme-primary)] px-5 py-3 font-semibold text-white transition hover:bg-[var(--theme-primary-hover)]"
-            >
+            <StoreButton href="/orders">
               {t("orderDetail.backToOrders")}
-            </Link>
+            </StoreButton>
 
-            <Link
-              href="/"
-              className="rounded-xl border border-[var(--theme-primary)] px-5 py-3 font-semibold text-[var(--theme-primary)] transition hover:bg-[var(--theme-background)]"
-            >
-              {t("orderDetail.continueShopping")}
-            </Link>
+            <BackToStoreButton t={t} translationKey="orderDetail.continueShopping" />
           </div>
         </div>
       </main>
@@ -287,27 +305,18 @@ export default function OrderDetailPage() {
   return (
     <main
       dir={isRTL ? "rtl" : "ltr"}
-      className="mx-auto max-w-4xl px-5 py-10"
+      className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12"
     >
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/orders"
-          className="text-sm font-semibold text-[var(--theme-secondary)] transition hover:text-[var(--theme-primary)] hover:underline"
-        >
-          ← {t("orderDetail.backToOrders")}
-        </Link>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+        <StoreButton href="/orders" variant="secondary">
+          {t("orderDetail.backToOrders")}
+        </StoreButton>
 
-        <Link
-          href="/"
-          className="rounded-xl border border-[var(--theme-border)] px-4 py-2 text-sm font-bold text-[var(--theme-primary)] transition hover:bg-[var(--theme-background)]"
-        >
-          {t("orderDetail.continueShopping")}
-        </Link>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-[var(--theme-border)] bg-white shadow-sm">
+      <div className="overflow-hidden rounded-[2rem] border border-[var(--theme-border)] bg-white shadow-[0_24px_80px_rgba(42,31,24,0.10)]">
         {/* Order Header */}
-        <div className="border-b border-[var(--theme-border)] p-6 sm:p-8">
+        <div className="border-b border-[var(--theme-border)] bg-gradient-to-l from-[var(--theme-surface)] via-white to-[var(--theme-surface)] p-6 sm:p-9">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-[var(--theme-muted)]">
@@ -327,137 +336,161 @@ export default function OrderDetailPage() {
               </p>
             </div>
 
-            <span className="w-fit rounded-full bg-[var(--theme-surface-muted)] px-4 py-2 text-sm font-bold text-[var(--theme-secondary)]">
+            <span className="w-fit rounded-full border border-[var(--theme-border)] bg-white px-5 py-2.5 text-sm font-bold text-[var(--theme-secondary)] shadow-sm">
               {statusLabel}
             </span>
           </div>
         </div>
 
         {/* Order Tracking */}
-        <div className="border-b border-[var(--theme-border)] p-6 sm:p-8">
-          <div className="mb-7">
-            <h2 className="text-lg font-black text-[var(--theme-primary)]">
-              {t("orderDetail.tracking")}
-            </h2>
-
-            <p className="mt-1 text-sm text-[var(--theme-muted)]">
-              {t("orderDetail.statusDescription")}
-            </p>
+        <div className="border-b border-[var(--theme-border)] bg-gradient-to-b from-[var(--theme-surface)] via-white to-white p-5 sm:p-9">
+          <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-xl font-black tracking-tight text-[var(--theme-primary)]">
+                {t("orderDetail.tracking")}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-[var(--theme-muted)]">
+                {t("orderDetail.statusDescription")}
+              </p>
+            </div>
+            <span className="w-fit rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">
+              {`${Math.round(progressPercent)}%`}
+            </span>
           </div>
 
           {isCancelled ? (
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-5">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-red-100 text-xl">
+            <div className="rounded-3xl border border-red-200 bg-gradient-to-l from-red-50 to-white p-5 shadow-sm sm:p-6">
+              <div className="flex items-center gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-100 text-2xl font-bold text-red-600">
                   ×
                 </span>
-
                 <div>
                   <p className="font-black text-red-700">
                     {t("orderDetail.cancelled")}
                   </p>
-
-                  <p className="mt-1 text-sm text-red-600">
+                  <p className="mt-1 text-sm leading-6 text-red-600">
                     {t("orderDetail.notShipped")}
                   </p>
                 </div>
               </div>
             </div>
           ) : (
-            <div>
-              <div className="relative px-2 sm:px-4">
-                <div className="absolute right-6 left-6 top-6 h-1 rounded-full bg-[var(--theme-surface-muted)] sm:right-10 sm:left-10" />
+            <div className="space-y-6">
+              <div className="overflow-hidden rounded-3xl border border-[var(--theme-border)] bg-white p-4 shadow-[0_12px_40px_rgba(30,25,15,0.06)] sm:p-7">
+                <div className="overflow-x-auto pb-2">
+                  <div className="relative min-w-[540px] sm:min-w-0">
+                    <div className="absolute left-[10%] right-[10%] top-7 h-1.5 rounded-full bg-stone-100" />
+                    <div
+                      className="absolute right-[10%] top-7 h-1.5 rounded-full bg-gradient-to-l from-amber-400 via-amber-500 to-emerald-500 transition-all duration-700 ease-out"
+                      style={{ width: `${progressPercent * 0.8}%` }}
+                    />
 
-                <div
-                  className="absolute right-6 top-6 h-1 rounded-full bg-[var(--theme-secondary)] transition-all duration-700 sm:right-10"
-                  style={{
-                    width: `calc(${progressPercent}% - ${
-                      progressPercent === 100 ? "0px" : "0px"
-                    })`,
-                  }}
-                />
+                    <div className="relative grid grid-cols-5">
+                      {TRACKING_STEPS.map((step, index) => {
+                        const completed = index < trackingIndex;
+                        const active = index === trackingIndex;
+                        const reached = index <= trackingIndex;
 
-                <div className="relative flex items-start justify-between">
-                  {TRACKING_STEPS.map((step, index) => {
-                    const completed = index <= trackingIndex;
-                    const active = index === trackingIndex;
+                        return (
+                          <div
+                            key={step.status}
+                            className="flex min-w-0 flex-col items-center text-center"
+                          >
+                            <div
+                              className={`relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl border-2 transition-all duration-500 ${
+                                completed
+                                  ? "border-emerald-500 bg-emerald-500 text-white shadow-[0_6px_18px_rgba(16,185,129,0.22)]"
+                                  : active
+                                    ? "scale-110 border-amber-500 bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-[0_0_0_6px_rgba(245,158,11,0.13),0_8px_22px_rgba(180,120,20,0.22)]"
+                                    : "border-stone-200 bg-white text-stone-400"
+                              }`}
+                            >
+                              {completed ? (
+                                <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="m5 12 4 4L19 6" />
+                                </svg>
+                              ) : (
+                                <TrackingIcon name={step.icon} className="h-6 w-6" />
+                              )}
+                            </div>
 
-                    return (
-                      <div
-                        key={step.status}
-                        className="flex w-20 flex-col items-center text-center sm:w-24"
-                      >
-                        <div
-                          className={`relative z-10 flex h-12 w-12 items-center justify-center rounded-full border-4 border-white text-base shadow-sm transition-all duration-500 ${
-                            completed
-                              ? "bg-[var(--theme-secondary)] text-white"
-                              : "bg-[var(--theme-surface-muted)] text-[var(--theme-muted)]"
-                          } ${
-                            active
-                              ? "ring-4 ring-[#f0e5de]"
-                              : ""
-                          }`}
-                        >
-                          {step.icon}
-                        </div>
+                            <span
+                              className={`mt-4 text-xs font-bold leading-5 sm:text-sm ${
+                                reached
+                                  ? active
+                                    ? "text-amber-700"
+                                    : "text-emerald-700"
+                                  : "text-stone-400"
+                              }`}
+                            >
+                              {t(`orders.status.${step.labelKey}`)}
+                            </span>
 
-                        <span
-                          className={`mt-3 text-xs font-bold leading-5 sm:text-sm ${
-                            completed
-                              ? "text-[var(--theme-primary)]"
-                              : "text-[var(--theme-muted)]"
-                          }`}
-                        >
-                          {t(`orders.${step.labelKey}`)}
-                        </span>
-                      </div>
-                    );
-                  })}
+                            <span className={`mt-1 text-[10px] font-medium ${
+                              active ? "text-amber-600" : "text-stone-400"
+                            }`}>
+                              {active
+                                ? t("orderDetail.currentStatus")
+                                : completed
+                                  ? "✓"
+                                  : `${index + 1}`}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
-                {/* Rider */}
-                <div
-                  className="pointer-events-none absolute top-0 z-20 -translate-x-1/2 transition-all duration-1000 ease-out"
-                  style={{
-                    left: `${100 - progressPercent}%`,
-                  }}
-                  aria-hidden="true"
-                >
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-xl shadow-md ${
-                      order.status === "delivered"
-                        ? "bg-[var(--theme-success)]"
-                        : "bg-[var(--theme-secondary)]"
-                    }`}
-                  >
-                    {order.status === "delivered"
-                      ? "✓"
-                      : "🏍️"}
-                  </div>
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-stone-100 pt-4 text-xs text-stone-400">
+                  <span className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    مراحل تکمیل‌شده
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    مرحله فعلی
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-stone-300" />
+                    مراحل بعدی
+                  </span>
                 </div>
               </div>
 
-              <div className="mt-8 rounded-2xl bg-[var(--theme-surface)] px-4 py-3 text-center">
-                <span className="text-sm font-semibold text-[var(--theme-muted)]">
-                  {t("orderDetail.currentStatus")}{" "}
-                </span>
-
-                <span className="text-sm font-black text-[var(--theme-primary)]">
-                  {statusLabel}
-                </span>
+              <div className="relative overflow-hidden rounded-3xl border border-amber-200/80 bg-gradient-to-l from-[#fff8e9] via-white to-[#fffaf1] p-5 shadow-[0_8px_28px_rgba(160,115,35,0.07)] sm:px-7 sm:py-5">
+                <div className="absolute bottom-0 right-0 top-0 w-1 bg-gradient-to-b from-amber-300 to-amber-600" />
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                    <TrackingIcon
+                      name={TRACKING_STEPS[Math.max(0, trackingIndex)]?.icon || "bag"}
+                      className="h-6 w-6"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-[var(--theme-muted)]">
+                      {t("orderDetail.currentStatus")}
+                    </p>
+                    <p className="mt-1 text-lg font-black text-[var(--theme-primary)]">
+                      {statusLabel}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-800">
+                    {`${Math.max(1, trackingIndex + 1)} / ${TRACKING_STEPS.length}`}
+                  </span>
+                </div>
               </div>
             </div>
           )}
         </div>
-
         {/* Shipping Information */}
-        <div className="border-b border-[var(--theme-border)] p-6 sm:p-8">
+        <div className="border-b border-[var(--theme-border)] bg-gradient-to-l from-[var(--theme-surface)] via-white to-[var(--theme-surface)] p-6 sm:p-9">
           <h2 className="mb-4 text-lg font-black text-[var(--theme-primary)]">
             {t("orderDetail.shippingInfo")}
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl bg-[var(--theme-surface)] p-4">
+            <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 shadow-sm">
               <p className="text-xs font-semibold text-[var(--theme-muted)]">
                 {t("orderDetail.phone")}
               </p>
@@ -467,7 +500,7 @@ export default function OrderDetailPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-[var(--theme-surface)] p-4">
+            <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 shadow-sm">
               <p className="text-xs font-semibold text-[var(--theme-muted)]">
                 {t("orderDetail.address")}
               </p>
@@ -500,7 +533,7 @@ export default function OrderDetailPage() {
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col gap-4 rounded-2xl bg-[var(--theme-surface)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-4 rounded-2xl border border-[var(--theme-border)] bg-gradient-to-l from-white to-[var(--theme-surface)] px-5 py-5 shadow-sm transition-shadow duration-300 hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
                     <p className="font-bold text-[var(--theme-primary)]">
@@ -535,7 +568,7 @@ export default function OrderDetailPage() {
           )}
 
           {/* Total */}
-          <div className="mt-6 flex items-center justify-between border-t border-[var(--theme-border)] pt-6">
+          <div className="mt-6 flex items-center justify-between rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-5 py-5">
             <span className="font-semibold text-[var(--theme-muted)]">
               {t("orderDetail.totalAmount")}
             </span>
@@ -560,16 +593,16 @@ export default function OrderDetailPage() {
                     </p>
                   )}
 
-                  <button
+                  <StoreButton
                     type="button"
                     onClick={handlePayment}
                     disabled={paymentLoading || cancelLoading}
-                    className="w-full rounded-xl bg-[var(--theme-primary)] px-5 py-3 text-sm font-bold text-white transition hover:bg-[var(--theme-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full"
                   >
                     {paymentLoading
                       ? t("orders.paymentLoading")
                       : t("orders.payment")}
-                  </button>
+                  </StoreButton>
                 </div>
 
                 <div>
@@ -579,35 +612,32 @@ export default function OrderDetailPage() {
                     </p>
                   )}
 
-                  <button
+                  <StoreButton
                     type="button"
                     onClick={handleCancel}
                     disabled={cancelLoading || paymentLoading}
-                    className="w-full rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                    variant="danger"
+                    className="w-full"
                   >
                     {cancelLoading
                       ? t("orders.cancelLoading")
                       : t("orders.cancel")}
-                  </button>
+                  </StoreButton>
                 </div>
               </div>
             </div>
           )}
           {/* Bottom Actions */}
           <div className="mt-6 flex flex-col gap-3 border-t border-[var(--theme-border)] pt-6 sm:flex-row">
-            <Link
-              href="/"
-              className="flex-1 rounded-xl bg-[var(--theme-primary)] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[var(--theme-primary-hover)]"
-            >
-              {t("orderDetail.continueShopping")}
-            </Link>
+            <BackToStoreButton
+              t={t}
+              translationKey="orderDetail.continueShopping"
+              className="flex-1"
+            />
 
-            <Link
-              href="/orders"
-              className="flex-1 rounded-xl border border-[var(--theme-border)] px-5 py-3 text-center text-sm font-bold text-[var(--theme-primary)] transition hover:bg-[var(--theme-background)]"
-            >
+            <StoreButton href="/orders" data-button-style="outline" className="flex-1">
               {t("orderDetail.viewAllOrders")}
-            </Link>
+            </StoreButton>
           </div>
         </div>
       </div>

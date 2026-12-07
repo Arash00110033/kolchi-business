@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import StoreButton from "./StoreButton";
 
 export default function BackToStoreButton({
   t,
@@ -6,14 +6,13 @@ export default function BackToStoreButton({
   dark = false,
   className = "",
 }) {
-  const baseClass = dark
-    ? "inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-bold text-white transition hover:border-[#c9a66b]/40 hover:bg-white/10"
-    : "inline-flex items-center gap-2 rounded-xl border border-[var(--theme-border)] px-4 py-2.5 text-sm font-bold text-[var(--theme-primary)] transition hover:bg-[var(--theme-surface)]";
-
   return (
-    <Link href="/" className={`${baseClass} ${className}`.trim()}>
-      <span>{t(translationKey)}</span>
-    </Link>
+    <StoreButton
+      href="/"
+      dark={dark}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${className}`.trim()}
+    >
+      {t(translationKey)}
+    </StoreButton>
   );
 }
-

@@ -1,5 +1,9 @@
-﻿from django.shortcuts import get_object_or_404
+import logging
+
+from django.db import transaction
+from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.exceptions import PermissionDenied
 
 from apps.core.permissions.store_permissions import (
@@ -91,7 +95,15 @@ class AdminCategoryDetailAPIView(
     def perform_destroy(self, instance):
         store = self.get_store()
         self.check_store_access(store, "categories")
-        instance.delete()
+        from django.db.models.deletion import ProtectedError
+        from rest_framework.exceptions import ValidationError
+
+        try:
+            instance.delete()
+        except ProtectedError:
+            raise ValidationError(
+                {"detail": "ابتدا محصولات این دسته‌بندی را به دسته دیگری منتقل کنید."}
+            )
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -105,13 +117,14 @@ class AdminProductListCreateAPIView(
 ):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = AdminProductSerializer
+    parser_classes = (JSONParser, MultiPartParser, FormParser)
 
     def get_queryset(self):
         store = self.get_store()
         self.check_store_access(store, "products")
         return Product.objects.filter(
             store=store,
-        ).select_related("category")
+        ).select_related("category").prefetch_related("images")
 
     def perform_create(self, serializer):
         store = self.get_store()
@@ -130,13 +143,14 @@ class AdminProductDetailAPIView(
 ):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = AdminProductSerializer
+    parser_classes = (JSONParser, MultiPartParser, FormParser)
 
     def get_queryset(self):
         store = self.get_store()
         self.check_store_access(store, "products")
         return Product.objects.filter(
             store=store,
-        ).select_related("category")
+        ).select_related("category").prefetch_related("images")
 
     def perform_update(self, serializer):
         store = self.get_store()
@@ -146,7 +160,31 @@ class AdminProductDetailAPIView(
     def perform_destroy(self, instance):
         store = self.get_store()
         self.check_store_access(store, "products", management=True)
-        instance.delete()
+        from django.db.models.deletion import ProtectedError
+        from rest_framework.exceptions import ValidationError
+
+        image_files = [
+            (image.image.storage, image.image.name)
+            for image in instance.images.all()
+            if image.image
+        ]
+        try:
+            instance.delete()
+        except ProtectedError:
+            raise ValidationError(
+                {"detail": "این محصول دارای سابقه انبار است و قابل حذف نیست."}
+            )
+        if image_files:
+            def delete_image_files():
+                for storage, name in image_files:
+                    try:
+                        storage.delete(name)
+                    except Exception:
+                        logging.getLogger(__name__).exception(
+                            "Failed to delete product image file: %s", name
+                        )
+
+            transaction.on_commit(delete_image_files)
 
     def get_serializer_context(self):
         context = super().get_serializer_context()

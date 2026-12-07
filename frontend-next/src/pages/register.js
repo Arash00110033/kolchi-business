@@ -1,4 +1,5 @@
 import { useState } from "react";
+import StoreButton from "@/components/common/StoreButton";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import useAuth from "@/hooks/useAuth";
@@ -132,16 +133,15 @@ export default function RegisterPage() {
               {error}
             </p>
           )}
-
-          <button
+          <StoreButton
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-[var(--theme-primary)] px-4 py-3 font-bold text-white disabled:opacity-60"
+            className="w-full rounded-xl bg-[var(--theme-primary)] px-4 py-3 font-bold text-white kolchi-button-glow disabled:opacity-60"
           >
             {submitting
               ? t("registerPage.submitting")
               : t("registerPage.submit")}
-          </button>
+          </StoreButton>
         </form>
 
         <p className="mt-5 text-center text-sm text-[var(--theme-muted)]">

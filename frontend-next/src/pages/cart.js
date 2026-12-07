@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import PageHeader from "@/components/common/PageHeader";
 import { useI18n } from "@/i18n";
 import BackToStoreButton from "@/components/common/BackToStoreButton";
 import { getLocalizedErrorMessage } from "@/utils/errorMessage";
@@ -12,6 +13,7 @@ import authService from "@/services/auth.service";
 import cartService from "@/services/cart.service";
 
 import orderService from "@/services/order.service";
+import StoreButton from "@/components/common/StoreButton";
 
 function isValidIranianPhone(phone) {
   return /^(09\d{9}|\+989\d{9})$/.test(phone);
@@ -215,12 +217,9 @@ export default function CartPage() {
             {t("auth.loginRequired")}
           </p>
 
-          <Link
-            href="/login"
-            className="inline-block rounded-xl bg-[var(--theme-primary)] px-5 py-3 font-semibold text-white"
-          >
+          <StoreButton href="/login">
             {t("common.login")}
-          </Link>
+          </StoreButton>
         </div>
       </main>
     );
@@ -233,27 +232,27 @@ export default function CartPage() {
       dir={isRTL ? "rtl" : "ltr"}
       className="mx-auto max-w-5xl px-5 py-10"
     >
-      <div className="mb-8 flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-black text-[var(--theme-primary)]">
-            {t("common.cart")}
-          </h1>
-
-          <p className="mt-2 text-sm text-[var(--theme-muted)]">
-            {t("auth.cartItemsCount").replace("{count}", items.length.toLocaleString(locale))}
-          </p>
-        </div>
-
-        {items.length > 0 && (
-          <button
-            type="button"
-            onClick={clearCart}
-            className="rounded-xl border border-[var(--theme-border)] px-4 py-2 text-sm font-semibold text-[var(--theme-muted)] transition hover:bg-[var(--theme-surface-muted)]"
-          >
-            {t("auth.clearCart")}
-          </button>
-        )}
-      </div>
+      <PageHeader
+        variant="cart"
+        title={t("common.cart")}
+        description={t("auth.cartItemsCount").replace("{count}", items.length.toLocaleString(locale))}
+        statsValue={items.length.toLocaleString(locale)}
+        statsLabel={t("common.cart")}
+        actions={
+          <div className="flex items-center gap-3">
+            <BackToStoreButton t={t} translationKey="auth.backToStore" />
+            {items.length > 0 && (
+              <StoreButton
+                type="button"
+                onClick={clearCart}
+                className="inline-flex px-4 py-2.5 text-sm font-bold"
+              >
+                {t("auth.clearCart")}
+              </StoreButton>
+            )}
+          </div>
+        }
+      />
 
       {error && (
         <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -271,7 +270,6 @@ export default function CartPage() {
             {t("auth.emptyCartText")}
           </p>
 
-          <BackToStoreButton t={t} translationKey="auth.backToStore" />
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -305,7 +303,7 @@ export default function CartPage() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <button
+                    <StoreButton
                       type="button"
                       onClick={() =>
                         updateQuantity(
@@ -314,16 +312,17 @@ export default function CartPage() {
                         )
                       }
                       disabled={item.quantity <= 1}
-                      className="h-9 w-9 rounded-lg border border-[var(--theme-border)] disabled:opacity-40"
+                      variant="icon"
+                      className="h-9 w-9 rounded-lg"
                     >
                       −
-                    </button>
+                    </StoreButton>
 
                     <span className="min-w-8 text-center font-bold">
                       {item.quantity}
                     </span>
 
-                    <button
+                    <StoreButton
                       type="button"
                       onClick={() =>
                         updateQuantity(
@@ -331,18 +330,19 @@ export default function CartPage() {
                           item.quantity + 1
                         )
                       }
-                      className="h-9 w-9 rounded-lg border border-[var(--theme-border)]"
+                      variant="icon"
+                      className="h-9 w-9 rounded-lg"
                     >
                       +
-                    </button>
+                    </StoreButton>
 
-                    <button
+                    <StoreButton
                       type="button"
                       onClick={() => removeItem(item.id)}
-                      className="mr-2 rounded-lg px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                      className="mr-2 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
                     >
                       {t("auth.remove")}
-                    </button>
+                    </StoreButton>
                   </div>
                 </div>
               </article>
@@ -413,21 +413,20 @@ export default function CartPage() {
               </span>
             </div>
 
-            <button
+            <StoreButton
               type="button"
               onClick={checkout}
               disabled={checkoutLoading}
-              className="mt-6 w-full rounded-xl bg-[var(--theme-primary)] px-4 py-3 font-bold text-white transition hover:bg-[var(--theme-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-6 w-full rounded-xl px-4 py-3 font-bold"
             >
               {checkoutLoading
                 ? t("auth.placingOrder")
                 : t("auth.placeOrder")}
-            </button>
+            </StoreButton>
           </aside>
         </div>
       )}
     </main>
   );
 }
-
 

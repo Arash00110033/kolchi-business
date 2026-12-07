@@ -6,6 +6,7 @@ import adminService from "@/services/admin.service";
 import authService from "@/services/auth.service";
 import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import { useI18n } from "@/i18n";
+import StoreButton from "@/components/common/StoreButton";
 
 export default function StoreHeader() {
   const { user, loading, isAuthenticated, logout } = useAuth();
@@ -49,8 +50,8 @@ export default function StoreHeader() {
     };
   }, [isAuthenticated]);
 
-  const navItem =
-    "rounded-[var(--theme-radius-small)] px-3 py-2 text-sm font-semibold text-[var(--theme-muted)] transition-all duration-200 hover:bg-[var(--theme-background)] hover:text-[var(--theme-primary)]";
+  const navButtonClass =
+    "min-w-0 min-h-0 px-3.5 py-2 text-sm font-bold";
 
   return (
     <header
@@ -66,31 +67,30 @@ export default function StoreHeader() {
         </Link>
 
         <nav className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-          <Link href="/" className={navItem}>
-            {t("common.store")}
-          </Link>
+          {typeof window !== "undefined" && window.location.pathname !== "/" && (
+            <StoreButton href="/" variant="secondary" className={navButtonClass}>
+              {t("common.store")}
+            </StoreButton>
+          )}
 
-          <Link href="/cart" className={navItem}>
+          <StoreButton href="/cart" variant="secondary" className={navButtonClass}>
             {t("common.cart")}
-          </Link>
+          </StoreButton>
 
           {isAuthenticated && (
             <>
-              <Link href="/wishlist" className={navItem}>
+              <StoreButton href="/wishlist" variant="secondary" className={navButtonClass}>
                 {t("common.wishlistLink")}
-              </Link>
+              </StoreButton>
 
-              <Link href="/orders" className={navItem}>
+              <StoreButton href="/orders" variant="secondary" className={navButtonClass}>
                 {t("common.orders")}
-              </Link>
+              </StoreButton>
 
               {canAccessAdmin && (
-                <Link
-                  href="/admin"
-                  className="rounded-[var(--theme-radius-small)] bg-[var(--theme-surface-muted)] px-3.5 py-2 text-sm font-bold text-[var(--theme-primary)] transition-all duration-200 hover:bg-[var(--theme-primary)] hover:text-white"
-                >
+                <StoreButton href="/admin" variant="secondary" className={navButtonClass}>
                   {t("common.panel")}
-                </Link>
+                </StoreButton>
               )}
             </>
           )}
@@ -106,29 +106,30 @@ export default function StoreHeader() {
                 {user?.username || user?.email || t("common.user")}
               </span>
 
-              <button
+              <StoreButton
                 type="button"
                 onClick={logout}
-                className="rounded-[var(--theme-radius-small)] border border-[var(--theme-border)] px-3.5 py-2 text-sm font-semibold text-[var(--theme-muted)] transition-all duration-200 hover:bg-[var(--theme-background)] hover:text-[var(--theme-primary)]"
+                className="text-sm font-semibold"
               >
                 {t("common.logout")}
-              </button>
+              </StoreButton>
             </>
           ) : (
             <>
-              <Link
+              <StoreButton
                 href="/login"
-                className="rounded-[var(--theme-radius-small)] px-3.5 py-2 text-sm font-semibold text-[var(--theme-muted)] transition-all duration-200 hover:bg-[var(--theme-background)] hover:text-[var(--theme-primary)]"
+                data-button-style="outline"
+                className="min-w-0 min-h-0 px-3.5 py-2 text-sm font-semibold"
               >
                 {t("common.login")}
-              </Link>
+              </StoreButton>
 
-              <Link
+              <StoreButton
                 href="/register"
-                className="rounded-[var(--theme-radius-small)] bg-[var(--theme-primary)] px-4 py-2 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-[var(--theme-primary-hover)] hover:shadow-md"
+                className="min-w-0 min-h-0 px-4 py-2 text-sm font-bold"
               >
                 {t("auth.register")}
-              </Link>
+              </StoreButton>
             </>
           )}
         </div>

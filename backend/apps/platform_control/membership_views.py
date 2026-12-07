@@ -1,19 +1,14 @@
 ﻿from django.shortcuts import get_object_or_404
 
-from rest_framework import generics, permissions
+from rest_framework import generics
 from rest_framework.exceptions import ValidationError
 from django.db import IntegrityError
 
-from apps.core.permissions.platform import is_platform_owner
+from apps.core.permissions.platform import IsPlatformOwner
 from apps.stores.admin_membership_serializers import AdminMembershipSerializer
 from apps.stores.models import Store, StoreMembership
 
 
-class PlatformOwnerRequired(permissions.BasePermission):
-    message = "Platform owner permission required."
-
-    def has_permission(self, request, view):
-        return is_platform_owner(request.user)
 
 
 class OwnerMembershipStoreMixin:
@@ -43,7 +38,7 @@ class OwnerMembershipListCreateAPIView(
     OwnerMembershipStoreMixin,
     generics.ListCreateAPIView,
 ):
-    permission_classes = (PlatformOwnerRequired,)
+    permission_classes = (IsPlatformOwner,)
     serializer_class = AdminMembershipSerializer
 
     def get_queryset(self):
@@ -68,7 +63,7 @@ class OwnerMembershipDetailAPIView(
     OwnerMembershipStoreMixin,
     generics.RetrieveUpdateDestroyAPIView,
 ):
-    permission_classes = (PlatformOwnerRequired,)
+    permission_classes = (IsPlatformOwner,)
     serializer_class = AdminMembershipSerializer
     http_method_names = ["get", "patch", "delete", "options"]
 

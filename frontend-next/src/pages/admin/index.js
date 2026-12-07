@@ -1,4 +1,6 @@
-﻿import { useStore } from "@/context/StoreContext";
+import PageHeader from "@/components/common/PageHeader";
+import StoreButton from "@/components/common/StoreButton";
+import { useStore } from "@/context/StoreContext";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import BackToStoreButton from "@/components/common/BackToStoreButton";
@@ -209,42 +211,42 @@ export default function AdminPage() {
     {
       title: t("adminDashboard.products"),
       description: t("adminDashboard.productsDescription"),
-      value: stats.products,
+      icon: "products",
       href: "/admin/products",
       label: t("adminDashboard.manageProducts"),
     },
     {
       title: t("adminDashboard.categories"),
       description: t("adminDashboard.categoriesDescription"),
-      value: stats.categories,
+      icon: "categories",
       href: "/admin/categories",
       label: t("adminDashboard.manageCategories"),
     },
     {
       title: t("adminDashboard.orders"),
       description: t("adminDashboard.ordersDescription"),
-      value: stats.orders,
+      icon: "orders",
       href: "/admin/orders",
       label: t("adminDashboard.manageOrders"),
     },
     {
       title: t("adminDashboard.inventory"),
       description: t("adminDashboard.inventoryDescription"),
-      value: t("adminDashboard.inventory"),
+      icon: "inventory",
       href: "/admin/inventory",
       label: t("adminDashboard.manageInventory"),
     },
     {
       title: t("adminDashboard.members"),
       description: t("adminDashboard.membersDescription"),
-      value: stats.members,
+      icon: "members",
       href: "/admin/members",
       label: t("adminDashboard.manageMembers"),
     },
     {
       title: t("adminDashboard.appearance"),
       description: t("adminDashboard.appearanceDescription"),
-      value: "ًںژ¨",
+      icon: "appearance",
       href: "/admin/appearance",
       label: t("adminDashboard.manageAppearance"),
     },
@@ -256,27 +258,13 @@ export default function AdminPage() {
       className="min-h-screen bg-[var(--theme-background)] px-5 py-10"
     >
       <div className="mx-auto max-w-6xl">
-        <header className="mb-6 rounded-[28px] border border-[var(--theme-border)] bg-white p-7 shadow-[0_10px_35px_rgba(70,45,30,0.06)]">
-          <div className="flex flex-wrap items-center justify-between gap-5">
-            <div>
-              <p className="text-sm font-semibold text-[var(--theme-muted)]">
-                {t("adminDashboard.dashboard")}
-              </p>
-
-              <h1 className="mt-1 text-3xl font-black text-[var(--theme-primary)]">
-                {store?.name || t("adminDashboard.unknownStore")}
-              </h1>
-
-              <p className="mt-2 text-sm text-[var(--theme-muted)]">
-                {user?.username || user?.email || t("adminDashboard.user")}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <BackToStoreButton t={t} translationKey="adminDashboard.backToStore" />
-            </div>
-          </div>
-        </header>
+        <PageHeader
+          variant="card"
+          eyebrow={t("adminDashboard.dashboard")}
+          title={store?.name || t("adminDashboard.unknownStore")}
+          description={user?.username || user?.email || t("adminDashboard.user")}
+          actions={<BackToStoreButton t={t} translationKey="adminDashboard.backToStore" />}
+        />
 
         {error && (
           <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
@@ -286,11 +274,11 @@ export default function AdminPage() {
 
         <section className="mb-6 grid gap-4 md:grid-cols-3">
           {managementCards.map((card) => (
-            <button
+            <StoreButton variant="custom"
               key={card.href}
               type="button"
               onClick={() => router.push(card.href)}
-              className="rounded-[24px] border border-[var(--theme-border)] bg-white p-6 text-right shadow-[0_10px_35px_rgba(70,45,30,0.05)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_40px_rgba(70,45,30,0.09)]"
+              className="w-full rounded-[24px] border border-[var(--theme-border)] bg-white p-6 text-right shadow-[0_10px_35px_rgba(70,45,30,0.05)]"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -303,15 +291,62 @@ export default function AdminPage() {
                   </p>
                 </div>
 
-                <span className="text-3xl font-black text-[var(--theme-secondary)]">
-                  {card.value}
-                </span>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--theme-background)] text-[var(--theme-secondary)]">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="h-8 w-8"
+    aria-hidden="true"
+  >
+    {card.icon === "products" ? (
+      <><g transform="translate(12 12) scale(1.00) translate(-12 -12)">
+        <path d="m3 7 9-4 9 4-9 4-9-4Z" />
+        <path d="M3 7v10l9 4 9-4V7" />
+        <path d="M12 11v10" />
+      </g></>
+    ) : card.icon === "categories" ? (
+      <><g transform="translate(12 12) scale(1.00) translate(-12 -12)">
+        <path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z" />
+        <path d="M3 9h18" />
+      </g></>
+    ) : card.icon === "orders" ? (
+      <><g transform="translate(12 12) scale(0.90) translate(-12 -12)">
+        <circle cx="9" cy="20" r="1" />
+        <circle cx="18" cy="20" r="1" />
+        <path d="M2 3h2l2.5 12.5a2 2 0 0 0 2 1.5h9.8a2 2 0 0 0 2-1.6L22 8H5" />
+      </g></>
+    ) : card.icon === "inventory" ? (
+      <><g transform="translate(12 12) scale(1.00) translate(-12 -12)">
+        <path d="m3 10 9-7 9 7" />
+        <path d="M5 9v12h14V9" />
+        <path d="M9 21v-7h6v7" />
+        <path d="M8 11h.01M16 11h.01" />
+      </g></>
+    ) : card.icon === "members" ? (
+      <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+        <path d="M16 5.5a3.5 3.5 0 0 1 0 6.8M18 14a5.5 5.5 0 0 1 3.5 5" />
+      </g>    ) : card.icon === "appearance" ? (
+      <><g transform="translate(12 12) scale(1.00) translate(-12 -12)">
+        <path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 1.7-4.3 1.5 1.5 0 0 1 1.1-2.7H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3Z" />
+        <circle cx="7.5" cy="10" r="1" />
+        <circle cx="11" cy="6.5" r="1" />
+        <circle cx="16" cy="8" r="1" />
+      </g></>
+    ) : null}
+  </svg>
+</span>
               </div>
 
               <p className="mt-5 text-sm font-bold text-[var(--theme-secondary)]">
-                {card.label} ←
+                {card.label}
               </p>
-            </button>
+            </StoreButton>
           ))}
         </section>
 
@@ -429,7 +464,7 @@ export default function AdminPage() {
               </p>
             )}
 
-            <button
+            <StoreButton variant="custom"
               type="submit"
               disabled={saving}
               className="rounded-xl bg-[var(--theme-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--theme-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
@@ -437,7 +472,7 @@ export default function AdminPage() {
               {saving
                 ? t("adminDashboard.saving")
                 : t("adminDashboard.saveChanges")}
-            </button>
+            </StoreButton>
           </form>
         </section>
       </div>

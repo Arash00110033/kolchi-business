@@ -35,7 +35,7 @@ export default function CatalogToolbar({
             onChange={(event) => setSearchValue(event.target.value)}
             placeholder={t("common.search")}
             aria-label={t("common.searchAria")}
-            className="h-12 w-full rounded-xl border border-[var(--theme-border)] bg-white px-4 text-sm text-[var(--theme-foreground)] outline-none transition placeholder:text-[var(--theme-muted)] focus:border-[var(--theme-secondary)] focus:ring-2 focus:ring-[var(--theme-secondary)]/10"
+            className="h-12 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-4 text-sm text-[var(--theme-foreground)] outline-none transition-all duration-200 placeholder:text-[var(--theme-muted)] hover:border-[var(--theme-secondary)]/50 focus:border-[var(--theme-secondary)] focus:ring-2 focus:ring-[var(--theme-secondary)]/10"
           />
         </div>
 
@@ -46,7 +46,7 @@ export default function CatalogToolbar({
             onCategoryChange?.(event.target.value)
           }
           aria-label={t("common.categories")}
-          className="h-12 rounded-xl border border-[var(--theme-border)] bg-white px-4 text-sm font-medium text-[var(--theme-foreground)] outline-none transition focus:border-[var(--theme-secondary)]"
+          className="h-12 rounded-[var(--theme-radius-small)] border border-[var(--theme-border)] bg-[var(--theme-surface)] px-4 text-sm font-medium text-[var(--theme-foreground)] outline-none transition-all duration-200 hover:border-[var(--theme-secondary)]/50 focus:border-[var(--theme-secondary)] focus:ring-2 focus:ring-[var(--theme-secondary)]/10"
         >
           <option value="all">
             {t("common.allCategories")}
@@ -66,7 +66,7 @@ export default function CatalogToolbar({
             onSortChange?.(event.target.value)
           }
           aria-label={t("common.sort")}
-          className="h-12 rounded-xl border border-[var(--theme-border)] bg-white px-4 text-sm font-medium text-[var(--theme-foreground)] outline-none transition focus:border-[var(--theme-secondary)]"
+          className="h-12 rounded-[var(--theme-radius-small)] border border-[var(--theme-border)] bg-[var(--theme-surface)] px-4 text-sm font-medium text-[var(--theme-foreground)] outline-none transition-all duration-200 hover:border-[var(--theme-secondary)]/50 focus:border-[var(--theme-secondary)] focus:ring-2 focus:ring-[var(--theme-secondary)]/10"
         >
           <option value="">{t("common.newest")}</option>
           <option value="price_asc">{t("common.cheapest")}</option>

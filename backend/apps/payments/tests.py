@@ -1,4 +1,4 @@
-﻿from decimal import Decimal
+from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -273,4 +273,65 @@ class PaymentAPITests(APITestCase):
             response.status_code,
             status.HTTP_401_UNAUTHORIZED,
         )
+    def test_payment_list_only_returns_authenticated_users_payments(self):
+        other_order = Order.objects.create(
+            user=self.other_user,
+            shipping_address="Other Address",
+            shipping_phone="09121111111",
+            status=Order.Status.PENDING,
+            total=Decimal("120000.00"),
+        )
+        Payment.objects.create(
+            order=other_order,
+            user=self.other_user,
+            amount=other_order.total,
+            method=Payment.Method.ONLINE,
+            status=Payment.Status.PENDING,
+        )
+        self.authenticate()
+        response = self.client.get(self.payment_url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.data.get("results", response.data)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["id"], self.payment.id)
 
+    def test_create_payment_requires_order(self):
+        self.authenticate()
+        response = self.client.post(self.payment_url, {}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Payment.objects.count(), 1)
+
+    def test_create_payment_rejects_cancelled_order(self):
+        self.authenticate()
+        self.order.status = Order.Status.CANCELLED
+        self.order.save(update_fields=["status", "updated_at"])
+        response = self.client.post(
+            self.payment_url, {"order": self.order.id}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.payment.refresh_from_db()
+        self.assertEqual(self.payment.status, Payment.Status.PENDING)
+
+    def test_create_payment_rejects_paid_order(self):
+        self.authenticate()
+        self.order.status = Order.Status.PAID
+        self.order.save(update_fields=["status", "updated_at"])
+        response = self.client.post(
+            self.payment_url, {"order": self.order.id}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.payment.refresh_from_db()
+        self.assertEqual(self.payment.status, Payment.Status.PENDING)
+
+    def test_repeated_create_payment_reuses_existing_pending_payment(self):
+        self.authenticate()
+        first = self.client.post(
+            self.payment_url, {"order": self.order.id}, format="json"
+        )
+        second = self.client.post(
+            self.payment_url, {"order": self.order.id}, format="json"
+        )
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        self.assertEqual(second.status_code, status.HTTP_200_OK)
+        self.assertEqual(Payment.objects.filter(order=self.order).count(), 1)
+        self.assertEqual(first.data["id"], second.data["id"])

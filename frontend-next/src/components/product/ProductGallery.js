@@ -16,6 +16,7 @@ No API calls or business logic are performed here.
 */
 
 import { useI18n } from "@/i18n";
+import StoreButton from "@/components/common/StoreButton";
 
 export default function ProductGallery({
   product,
@@ -65,8 +66,12 @@ export default function ProductGallery({
       <div className="relative aspect-square overflow-hidden rounded-[26px] bg-[var(--theme-surface-muted)]">
         {currentImage ? (
           <img
-            src={currentImage}
+            src={currentImage.large_url}
+            srcSet={`${currentImage.medium_url} 768w, ${currentImage.large_url} 1200w`}
+            sizes="(min-width: 1024px) 50vw, 100vw"
             alt={product.name || t("common.image")}
+            loading="eager"
+            decoding="async"
             className="h-full w-full object-contain p-8 transition duration-300 hover:scale-[1.03] sm:p-12"
           />
         ) : (
@@ -87,29 +92,32 @@ export default function ProductGallery({
       {/* Thumbnails */}
 
       {images.length > 0 && (
-        <div className="mt-5 grid grid-cols-3 gap-3">
+        <div className="mt-5 flex gap-3 overflow-x-auto pb-2">
           {images.map((image, index) => {
             const isSelected = selectedImage === index;
 
             return (
-              <button
-                key={`${image}-${index}`}
+              <StoreButton
+                key={`${image.src}-${index}`}
                 type="button"
                 onClick={() => onSelectImage(index)}
-            aria-label={`${t("common.image")} ${index + 1}`}
+                variant="icon"
+                aria-label={`${t("common.image")} ${index + 1}`}
                 aria-pressed={isSelected}
-                className={`relative aspect-square overflow-hidden rounded-2xl border-2 bg-[var(--theme-background)] transition ${
+                className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 bg-[var(--theme-background)] transition sm:h-24 sm:w-24 lg:h-20 lg:w-20 ${
                   isSelected
                     ? "border-[var(--theme-secondary)]"
                     : "border-transparent hover:border-[var(--theme-secondary)]"
                 }`}
               >
                 <img
-                  src={image}
-            alt={`${product.name || t("common.product")} - ${t("common.image")} ${index + 1}`}
+                  src={image.thumbnail_url}
+                  alt={`${product.name || t("common.product")} - ${t("common.image")} ${index + 1}`}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-contain p-3"
                 />
-              </button>
+              </StoreButton>
             );
           })}
         </div>

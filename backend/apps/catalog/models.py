@@ -1,4 +1,4 @@
-﻿from apps.stores.models import Store
+from apps.stores.models import Store
 from django.db import models
 
 
@@ -102,4 +102,20 @@ class ProductAttribute(models.Model):
 
     def __str__(self):
         return f"{self.product.name} - {self.key}"
+class ProductImage(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="images",
+    )
+    image = models.ImageField(upload_to="products/%Y/%m/")
+    alt_text = models.CharField(max_length=200, blank=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    is_primary = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ["-is_primary", "sort_order", "id"]
+
+    def __str__(self):
+        return f"{self.product.name} image {self.pk}"

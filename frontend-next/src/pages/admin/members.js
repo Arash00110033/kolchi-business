@@ -1,3 +1,4 @@
+import StoreButton from "@/components/common/StoreButton";
 import { useStore } from "@/context/StoreContext";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
@@ -21,6 +22,7 @@ export default function AdminMembersPage() {
   const [userId, setUserId] = useState("");
   const [role, setRole] = useState("editor");
   const [saving, setSaving] = useState(false);
+  const [isStoreOwner, setIsStoreOwner] = useState(false);
 
   async function loadMembers() {
     const token = authService.getStoredAccessToken();
@@ -33,8 +35,22 @@ export default function AdminMembersPage() {
     try {
       setError("");
 
-      const data = await adminService.getMembers(storeId, token);
+      const store = await adminService.getStore(storeId, token);
+      const currentUser = await authService.getCurrentUser();
 
+      const ownerId = Number(store?.owner);
+      const currentUserId = Number(currentUser?.id);
+      const owner = ownerId > 0 && ownerId === currentUserId;
+
+      setIsStoreOwner(owner);
+
+      if (!owner) {
+        setMembers([]);
+        setError(t("adminMembers.ownerOnly"));
+        return;
+      }
+
+      const data = await adminService.getMembers(storeId, token);
       setMembers(Array.isArray(data) ? data : data?.results || []);
     } catch (requestError) {
       if (requestError?.status === 401) {
@@ -43,7 +59,8 @@ export default function AdminMembersPage() {
       }
 
       if (requestError?.status === 403) {
-        setError(t("adminMembers.accessDenied"));
+        setIsStoreOwner(false);
+        setError(t("adminMembers.ownerOnly"));
       } else {
         setError(t("adminMembers.loadError"));
       }
@@ -214,6 +231,23 @@ export default function AdminMembersPage() {
     );
   }
 
+  if (!isStoreOwner) {
+    return (
+      <main
+        dir={isRTL ? "rtl" : "ltr"}
+        className="min-h-screen bg-[var(--theme-background)] px-5 py-10"
+      >
+        <div className="mx-auto max-w-5xl rounded-[28px] border border-[var(--theme-border)] bg-white p-8 shadow-[0_10px_35px_rgba(70,45,30,0.06)]">
+          <p className="text-sm font-semibold text-[var(--theme-muted)]">
+            {t("adminMembers.ownerOnly")}
+          </p>
+          <div className="mt-5">
+            <BackToStoreButton t={t} translationKey="adminDashboard.backToStore" />
+          </div>
+        </div>
+      </main>
+    );
+  }
   return (
     <main
       dir={isRTL ? "rtl" : "ltr"}
@@ -221,18 +255,42 @@ export default function AdminMembersPage() {
     >
       <div className="mx-auto max-w-5xl">
         <header className="mb-6 rounded-[28px] border border-[var(--theme-border)] bg-white p-7 shadow-[0_10px_35px_rgba(70,45,30,0.06)]">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold text-[var(--theme-muted)]">
-                {t("adminDashboard.dashboard")}
-              </p>
-
-              <h1 className="mt-1 text-3xl font-black text-[var(--theme-primary)]">
+          <div className="flex flex-col-reverse gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-col items-start gap-3">
+                <p className="text-xs font-bold tracking-widest text-[var(--theme-muted)]">
+                  {t("adminDashboard.dashboard")}
+                </p>
+                <StoreButton href="/admin">
+                  {t("adminOrders.backToManagement")}
+                </StoreButton>
+              </div>
+              <div
+                className="min-w-[110px] rounded-2xl border px-5 py-4 text-center"
+                style={{
+                  borderColor: "var(--theme-border)",
+                  background: "var(--theme-background)",
+                }}
+              >
+                <div
+                  className="text-2xl font-bold"
+                  style={{ color: "var(--theme-primary)" }}
+                >
+                  {members.length}
+                </div>
+                <div
+                  className="mt-1 text-xs"
+                  style={{ color: "var(--theme-muted)" }}
+                >
+                  {t("adminMembers.memberCount")}
+                </div>
+              </div>
+            </div>
+            <div className="max-w-2xl">
+              <h1 className="text-3xl font-black text-[var(--theme-primary)]">
                 {t("adminMembers.title")}
               </h1>
             </div>
-
-            <BackToStoreButton t={t} translationKey="adminDashboard.backToStore" />
           </div>
         </header>
 
@@ -289,7 +347,7 @@ export default function AdminMembersPage() {
               </select>
             </div>
 
-            <button
+            <StoreButton variant="custom"
               type="submit"
               disabled={saving}
               className="rounded-xl bg-[var(--theme-primary)] px-5 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
@@ -297,7 +355,7 @@ export default function AdminMembersPage() {
               {saving
                 ? t("adminMembers.adding")
                 : t("adminMembers.addMember")}
-            </button>
+            </StoreButton>
           </form>
         </section>
 
@@ -347,13 +405,13 @@ export default function AdminMembersPage() {
                       <option value="admin">مدیر</option>
                     </select>
 
-                    <button
+                    <StoreButton variant="custom"
                       type="button"
                       onClick={() => handleDelete(member)}
                       className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
                     >
                       {t("adminMembers.delete")}
-                    </button>
+                    </StoreButton>
                   </div>
                 </div>
               ))}

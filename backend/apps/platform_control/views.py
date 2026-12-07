@@ -1,11 +1,11 @@
 from django.contrib.auth import get_user_model
 
-from rest_framework import generics, permissions
+from rest_framework import generics
 from rest_framework.response import Response
 
 from apps.core.permissions.platform import (
+    IsPlatformOwner,
     can_create_store,
-    is_platform_owner,
 )
 from apps.stores.models import Store
 from apps.users.models import PlatformOwner
@@ -17,15 +17,10 @@ from .serializers import OwnerStoreSerializer
 User = get_user_model()
 
 
-class PlatformOwnerRequired(permissions.BasePermission):
-    message = "Platform owner permission required."
-
-    def has_permission(self, request, view):
-        return is_platform_owner(request.user)
 
 
 class OwnerMeAPIView(generics.GenericAPIView):
-    permission_classes = (PlatformOwnerRequired,)
+    permission_classes = (IsPlatformOwner,)
 
     def get(self, request):
         owner = PlatformOwner.objects.select_related("user").get(
@@ -44,7 +39,7 @@ class OwnerMeAPIView(generics.GenericAPIView):
 
 
 class OwnerOverviewAPIView(generics.GenericAPIView):
-    permission_classes = (PlatformOwnerRequired,)
+    permission_classes = (IsPlatformOwner,)
 
     def get(self, request):
         return Response(
@@ -66,7 +61,7 @@ class OwnerOverviewAPIView(generics.GenericAPIView):
 
 
 class OwnerStoreListCreateAPIView(generics.ListCreateAPIView):
-    permission_classes = (PlatformOwnerRequired,)
+    permission_classes = (IsPlatformOwner,)
 
     def get_serializer_class(self):
         if self.request.method == "POST":
@@ -90,7 +85,7 @@ class OwnerStoreListCreateAPIView(generics.ListCreateAPIView):
         serializer.save(owner=self.request.user)
 
 class OwnerStoreDetailAPIView(generics.RetrieveUpdateAPIView):
-    permission_classes = (PlatformOwnerRequired,)
+    permission_classes = (IsPlatformOwner,)
     serializer_class = OwnerStoreSerializer
     queryset = Store.objects.select_related("owner").all()
     http_method_names = ["get", "patch", "options"]

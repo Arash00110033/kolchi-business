@@ -4,9 +4,9 @@ export const THEME_PRESETS = {
   coffee: {
     ...DEFAULT_THEME,
     meta: {
-      title: "Coffee",
+      title: "قهوه",
       description:
-        "Classic coffee-inspired storefront with a warm and refined visual language.",
+        "فروشگاهی کلاسیک با الهام از قهوه، با ظاهری گرم و حرفه‌ای.",
     },
     colors: {
       ...DEFAULT_THEME.colors,
@@ -31,9 +31,9 @@ export const THEME_PRESETS = {
   minimal: {
     ...DEFAULT_THEME,
     meta: {
-      title: "Minimal",
+      title: "مینیمال",
       description:
-        "Clean, modern and restrained storefront with a minimal visual system.",
+        "فروشگاهی تمیز و مدرن با طراحی ساده و مینیمال.",
     },
     colors: {
       ...DEFAULT_THEME.colors,
@@ -60,9 +60,9 @@ export const THEME_PRESETS = {
   bold: {
     ...DEFAULT_THEME,
     meta: {
-      title: "Bold",
+      title: "جسور",
       description:
-        "Strong and expressive storefront designed for bold brands.",
+        "فروشگاهی قدرتمند و چشمگیر برای برندهای جسور.",
     },
     colors: {
       ...DEFAULT_THEME.colors,
@@ -89,9 +89,9 @@ export const THEME_PRESETS = {
   ocean: {
     ...DEFAULT_THEME,
     meta: {
-      title: "Ocean",
+      title: "اقیانوس",
       description:
-        "Calm blue storefront with a fresh and contemporary visual system.",
+        "فروشگاهی آرام با طیف آبی و طراحی تازه و امروزی.",
     },
     colors: {
       ...DEFAULT_THEME.colors,
@@ -118,9 +118,9 @@ export const THEME_PRESETS = {
   forest: {
     ...DEFAULT_THEME,
     meta: {
-      title: "Forest",
+      title: "جنگل",
       description:
-        "Natural green storefront suited to organic and sustainable brands.",
+        "فروشگاهی با رنگ‌های طبیعی و سبز، مناسب برندهای ارگانیک و پایدار.",
     },
     colors: {
       ...DEFAULT_THEME.colors,
@@ -147,9 +147,9 @@ export const THEME_PRESETS = {
   sunset: {
     ...DEFAULT_THEME,
     meta: {
-      title: "Sunset",
+      title: "غروب",
       description:
-        "Warm orange storefront with an energetic and welcoming visual system.",
+        "فروشگاهی گرم با رنگ‌های نارنجی و فضایی پرانرژی و صمیمی.",
     },
     colors: {
       ...DEFAULT_THEME.colors,
@@ -176,9 +176,9 @@ export const THEME_PRESETS = {
   lavender: {
     ...DEFAULT_THEME,
     meta: {
-      title: "Lavender",
+      title: "اسطوخودوس",
       description:
-        "Soft purple storefront for creative and expressive brands.",
+        "فروشگاهی با رنگ‌های بنفش ملایم برای برندهای خلاق و متمایز.",
     },
     colors: {
       ...DEFAULT_THEME.colors,
@@ -205,9 +205,9 @@ export const THEME_PRESETS = {
   midnight: {
     ...DEFAULT_THEME,
     meta: {
-      title: "Midnight",
+      title: "نیمه‌شب",
       description:
-        "Dark and luxurious storefront with a strong premium visual language.",
+        "فروشگاهی تیره و لوکس با ظاهری قدرتمند و ممتاز.",
     },
     colors: {
       ...DEFAULT_THEME.colors,
@@ -234,9 +234,9 @@ export const THEME_PRESETS = {
   pink: {
     ...DEFAULT_THEME,
     meta: {
-      title: "Pink",
+      title: "صورتی",
       description:
-        "Vibrant pink storefront with a bold and playful visual system.",
+        "فروشگاهی پرنشاط با رنگ صورتی و طراحی جسورانه و شاد.",
     },
     colors: {
       ...DEFAULT_THEME.colors,
@@ -262,9 +262,9 @@ export const THEME_PRESETS = {
   rose: {
     ...DEFAULT_THEME,
     meta: {
-      title: "Rose",
+      title: "رز",
       description:
-        "Soft rose storefront suited to elegant and lifestyle-focused brands.",
+        "فروشگاهی با رنگ رز ملایم، مناسب برندهای ظریف و سبک زندگی.",
     },
     colors: {
       ...DEFAULT_THEME.colors,

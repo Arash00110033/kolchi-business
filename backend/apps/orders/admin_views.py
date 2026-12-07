@@ -9,7 +9,9 @@ from apps.inventory.services import InventoryError, InventoryService
 from apps.core.permissions.store import (
     can_access_store,
     can_manage_store,
+    get_store_role,
 )
+from apps.core.permissions.store_permissions import has_store_permission
 from apps.stores.models import Store
 
 from .admin_serializers import AdminOrderSerializer
@@ -25,18 +27,19 @@ class AdminOrderStoreMixin:
         )
 
     def check_store_access(self, store, management=False):
-        allowed = (
-            can_manage_store(self.request.user, store)
-            if management
-            else can_access_store(self.request.user, store)
-        )
+        from rest_framework.exceptions import PermissionDenied
 
-        if not allowed:
-            from rest_framework.exceptions import PermissionDenied
+        if not can_access_store(self.request.user, store):
+            raise PermissionDenied("You do not have permission for this store.")
 
-            raise PermissionDenied(
-                "You do not have permission for this store."
-            )
+        if (
+            get_store_role(self.request.user, store) != "editor"
+            and not has_store_permission(self.request.user, store, "orders")
+        ):
+            raise PermissionDenied("You do not have permission for this store.")
+
+        if management and not can_manage_store(self.request.user, store):
+            raise PermissionDenied("You do not have permission for this store.")
 
 
 class AdminOrderListAPIView(
@@ -52,6 +55,8 @@ class AdminOrderListAPIView(
         if not can_access_store(self.request.user, store):
             from django.http import Http404
             raise Http404("Store not found.")
+
+        self.check_store_access(store)
 
         return (
             Order.objects.filter(store=store)
@@ -73,6 +78,8 @@ class AdminOrderDetailAPIView(
         if not can_access_store(self.request.user, store):
             from django.http import Http404
             raise Http404("Store not found.")
+
+        self.check_store_access(store)
 
         return (
             Order.objects.filter(store=store)

@@ -1,3 +1,4 @@
+import StoreButton from "@/components/common/StoreButton";
 import { useStore } from "@/context/StoreContext";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
@@ -55,7 +56,7 @@ export default function AdminOrdersPage() {
   const [savingId, setSavingId] = useState(null);
 
   const statusLabel = (status) =>
-    t(`orderStatus.${status}`) || status;
+    t(`orders.status.${status}`);
 
   async function loadOrders() {
     const token = authService.getStoredAccessToken();
@@ -161,7 +162,7 @@ export default function AdminOrdersPage() {
         dir={isRTL ? "rtl" : "ltr"}
         className="min-h-screen bg-[var(--theme-background)] px-5 py-10"
       >
-        <div className="mx-auto max-w-6xl rounded-[28px] border border-[var(--theme-border)] bg-white p-8">
+        <div className="mx-auto max-w-6xl rounded-[var(--theme-radius-large)] border border-[var(--theme-border)] bg-[var(--theme-surface)] p-8">
           <p className="text-sm font-semibold text-[var(--theme-muted)]">
             {t("adminOrders.loading")}
           </p>
@@ -176,27 +177,44 @@ export default function AdminOrdersPage() {
       className="min-h-screen bg-[var(--theme-background)] px-5 py-10"
     >
       <div className="mx-auto max-w-6xl">
-        <header className="mb-6 rounded-[28px] border border-[var(--theme-border)] bg-white p-7 shadow-[0_10px_35px_rgba(70,45,30,0.06)]">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold text-[var(--theme-muted)]">
-                {t("adminDashboard.dashboard")}
-              </p>
-
-              <h1 className="mt-1 text-3xl font-black text-[var(--theme-primary)]">
+        <header className="mb-6 rounded-[var(--theme-radius-large)] border border-[var(--theme-border)] bg-[var(--theme-surface)] p-6 shadow-sm sm:p-8">
+          <div className="flex flex-col-reverse gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-col items-start gap-3">
+                <p className="text-xs font-bold tracking-widest text-[var(--theme-muted)]">
+                  {t("adminDashboard.dashboard")}
+                </p>
+                <StoreButton href="/admin">
+                  {t("adminOrders.backToManagement")}
+                </StoreButton>
+              </div>
+              <div
+                className="min-w-[110px] rounded-2xl border px-5 py-4 text-center"
+                style={{
+                  borderColor: "var(--theme-border)",
+                  background: "var(--theme-background)",
+                }}
+              >
+                <div
+                  className="text-2xl font-bold"
+                  style={{ color: "var(--theme-primary)" }}
+                >
+                  {orders.length}
+                </div>
+                <div
+                  className="mt-1 text-xs"
+                  style={{ color: "var(--theme-muted)" }}
+                >
+                  {t("adminOrders.orderCount")}
+                </div>
+              </div>
+            </div>
+            <div className="max-w-2xl">
+              <h1 className="text-3xl font-black text-[var(--theme-primary)]">
                 {t("adminOrders.title")}
               </h1>
             </div>
-
-            <button
-              type="button"
-              onClick={() => router.push("/admin")}
-              className="rounded-xl border border-[var(--theme-border)] px-4 py-2 text-sm font-semibold text-[var(--theme-muted)] transition hover:bg-[var(--theme-background)]"
-            >
-              {t("adminOrders.backToManagement")}
-            </button>
-          </div>
-        </header>
+          </div></header>
 
         {error && (
           <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
@@ -204,7 +222,7 @@ export default function AdminOrdersPage() {
           </div>
         )}
 
-        <section className="rounded-[28px] border border-[var(--theme-border)] bg-white p-7">
+        <section className="rounded-[var(--theme-radius-large)] border border-[var(--theme-border)] bg-[var(--theme-surface)] p-7">
           <div className="mb-5 flex items-center justify-between gap-4">
             <h2 className="text-xl font-black text-[var(--theme-primary)]">
               {t("adminOrders.orders")}
@@ -227,7 +245,7 @@ export default function AdminOrdersPage() {
                   className="rounded-2xl border border-[var(--theme-border)] p-5"
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <button
+                    <StoreButton variant="custom"
                       type="button"
                       onClick={() =>
                         setSelectedOrder(
@@ -250,7 +268,7 @@ export default function AdminOrdersPage() {
                       <p className="mt-1 text-xs text-[var(--theme-muted)]">
                         {formatDate(order.created_at)}
                       </p>
-                    </button>
+                    </StoreButton>
 
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="rounded-full bg-[var(--theme-background)] px-3 py-2 text-xs font-semibold text-[var(--theme-muted)]">
@@ -266,7 +284,7 @@ export default function AdminOrdersPage() {
                             event.target.value
                           )
                         }
-                        className="rounded-xl border border-[var(--theme-border)] bg-white px-3 py-2 text-sm font-semibold text-[var(--theme-muted)] disabled:opacity-60"
+                        className="rounded-[var(--theme-radius-small)] border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3 py-2 text-sm font-semibold text-[var(--theme-primary)] transition-all duration-200 hover:border-[var(--theme-secondary)]/50 disabled:opacity-60"
                       >
                         {STATUS_OPTIONS.map((status) => (
                           <option key={status} value={status}>

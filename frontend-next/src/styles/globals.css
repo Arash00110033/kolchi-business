@@ -17,3 +17,236 @@ body {
 * {
   box-sizing: border-box;
 }
+.kolchi-button-glow {
+  position: relative;
+  transition:
+    transform 180ms ease,
+    box-shadow 220ms ease,
+    filter 220ms ease;
+}
+
+.kolchi-button-glow:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--theme-primary) 45%, transparent),
+    0 0 26px color-mix(in srgb, var(--theme-primary) 30%, transparent),
+    0 0 44px color-mix(in srgb, var(--theme-primary) 18%, transparent);
+}
+
+.kolchi-button-glow:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--theme-primary) 55%, transparent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kolchi-button-glow {
+    transition: box-shadow 220ms ease;
+  }
+
+  .kolchi-button-glow:hover {
+    transform: none;
+  }
+}
+.kolchi-danger-button-glow {
+  position: relative;
+  transition:
+    transform 180ms ease,
+    box-shadow 220ms ease,
+    filter 220ms ease;
+}
+
+.kolchi-danger-button-glow:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 10px color-mix(in srgb, #dc2626 45%, transparent),
+    0 0 26px color-mix(in srgb, #dc2626 30%, transparent),
+    0 0 44px color-mix(in srgb, #dc2626 18%, transparent);
+}
+
+.kolchi-danger-button-glow:focus-visible {
+  outline: 2px solid color-mix(in srgb, #dc2626 55%, transparent);
+  outline-offset: 3px;
+}
+
+.kolchi-store-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  min-width:9rem;
+  min-height:3rem;
+  padding:.75rem 1.25rem;
+  border:1px solid var(--store-button-primary);
+  border-radius:var(--store-button-radius);
+  font-size:.875rem;
+  font-weight:700;
+  line-height:1.25;
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    color 180ms ease;
+  box-shadow:0 0 0 0 transparent;
+}
+
+.kolchi-store-button:hover:not(:disabled) {
+  transform:translateY(-1px);
+  box-shadow:0 4px 12px color-mix(in srgb,var(--store-button-primary) 16%,transparent);
+}
+
+.kolchi-store-button[data-button-style="solid"] {
+  background:var(--store-button-primary);
+  color:#fff;
+}
+
+.kolchi-store-button[data-button-style="solid"]:hover {
+  background:var(--store-button-hover);
+}
+
+.kolchi-store-button[data-button-style="outline"] {
+  background:transparent;
+  color:var(--store-button-primary);
+}
+
+.kolchi-store-button[data-button-style="outline"]:hover {
+  background:color-mix(in srgb,var(--store-button-primary) 8%,transparent);
+}
+
+.kolchi-store-button[data-variant="secondary"] {
+  border-color:var(--store-button-border);
+  background:var(--store-button-surface);
+  color:var(--store-button-primary);
+}
+
+.kolchi-store-button[data-variant="danger"] {
+  border-color:var(--store-button-danger);
+  background:var(--store-button-danger);
+  color:#fff;
+}
+
+.kolchi-store-button[data-variant="danger"]:hover:not(:disabled) {
+  box-shadow:0 4px 12px color-mix(in srgb,var(--store-button-danger) 18%,transparent);
+}
+
+.kolchi-store-button[data-dark="true"] {
+  border-color:rgba(255,255,255,.15);
+  background:rgba(255,255,255,.05);
+  color:#fff;
+}
+
+.kolchi-store-button[data-dark="true"]:hover {
+  background:rgba(255,255,255,.1);
+}
+
+.kolchi-store-button[data-variant="icon"] {
+  width:3rem;
+  min-width:3rem;
+  min-height:3rem;
+  padding:0;
+  border:0;
+  border-radius:9999px;
+  background:transparent;
+  color:var(--store-button-primary);
+}
+
+.kolchi-store-button[data-variant="icon"]:hover {
+  background:color-mix(in srgb,var(--store-button-primary) 8%,transparent);
+}
+
+.kolchi-store-button[data-variant="custom"] {
+  min-width:9rem;
+  min-height:3rem;
+  padding:.75rem 1.25rem;
+  font:inherit;
+  font-size:.875rem;
+  font-weight:700;
+}
+
+/* Central button sizing controlled by Appearance settings. */
+.kolchi-store-button[data-button-size="compact"] {
+  min-height:2.5rem;
+  padding:.5rem .875rem;
+}
+.kolchi-store-button[data-button-size="normal"] {
+  min-height:3rem;
+  padding:.75rem 1.25rem;
+}
+.kolchi-store-button[data-button-size="large"] {
+  min-height:3.5rem;
+  padding:1rem 1.5rem;
+}
+
+.kolchi-store-button[data-variant="custom"]:focus-visible {
+  outline:2px solid var(--store-button-primary);
+  outline-offset:3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kolchi-store-button {
+    transition:none;
+  }
+  .kolchi-store-button:hover {
+    transform:none;
+  }
+}
+
+.kolchi-store-button[data-variant="custom"]:hover {
+  background:inherit;
+}
+
+.kolchi-store-button:focus-visible {
+  outline:2px solid var(--store-button-primary);
+  outline-offset:3px;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb,var(--store-button-primary) 18%,transparent),
+    0 0 18px color-mix(in srgb,var(--store-button-primary) 25%,transparent);
+}
+
+.kolchi-store-button:disabled {
+  cursor:not-allowed;
+  opacity:.55;
+  transform:none;
+  box-shadow:none;
+}
+
+/* Keep shared button text readable during hover. */
+.kolchi-store-button[data-button-style="solid"]:not([data-variant="custom"]):not([data-variant="icon"]):hover:not(:disabled) {
+  background: var(--store-button-hover);
+  color: #fff;
+}
+.kolchi-store-button[data-variant="danger"]:hover:not(:disabled) {
+  background: var(--store-button-danger);
+  color: #fff;
+}
+.kolchi-store-button[data-button-style="outline"]:hover:not(:disabled),
+.kolchi-store-button[data-variant="secondary"]:hover:not(:disabled),
+.kolchi-store-button[data-variant="icon"]:hover:not(:disabled) {
+  color: var(--store-button-primary);
+}
+.kolchi-store-button[data-variant="danger"]:hover:not(:disabled) {
+  color: #fff;
+}
+.kolchi-store-button[data-dark="true"]:hover:not(:disabled) {
+  color: #fff;
+}
+/* APPEARANCE LUXURY GLOW */
+.appearance-page .kolchi-store-button {
+  transition: transform 180ms ease, box-shadow 220ms ease, filter 220ms ease;
+}
+.appearance-page .kolchi-store-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--theme-primary) 50%, transparent),
+    0 0 22px color-mix(in srgb, var(--theme-primary) 50%, transparent),
+    0 0 40px color-mix(in srgb, var(--theme-primary) 32%, transparent);
+  filter: brightness(1.04);
+}
+.appearance-page .kolchi-store-button:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .appearance-page .kolchi-store-button { transition: none; }
+  .appearance-page .kolchi-store-button:hover:not(:disabled) { transform: none; }
+}

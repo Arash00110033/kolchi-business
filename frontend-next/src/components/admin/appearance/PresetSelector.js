@@ -9,7 +9,7 @@ export default function PresetSelector({
   return (
 <Section
               title="قالب‌هاي آماده"
-              description="قالب فقط يک نقطه شروع است؛ بعد از انتخاب مي‌تواني همه جزئياتش را تغيير بدهي."
+              description="قالب فقط یک نقطه شروع است؛ بعد از انتخاب می‌توانی همه جزئیاتش را تغییر بدهی."
             >
               <div className="space-y-2">
                 {Object.entries(PRESETS).map(([id, preset]) => (
@@ -45,7 +45,7 @@ export default function PresetSelector({
 
                 <Choice
                   title="سفارشی"
-                  description="تنظيمات دستي فعلي شما"
+                  description="تنظیمات دستی فعلی شما"
                   active={presetName === "custom"}
                   onClick={() => setPresetName("custom")}
                 />

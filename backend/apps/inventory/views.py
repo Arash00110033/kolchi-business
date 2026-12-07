@@ -8,7 +8,9 @@ from apps.catalog.models import Product
 from apps.core.permissions.store import (
     can_access_store,
     can_manage_store,
+    get_store_role,
 )
+from apps.core.permissions.store_permissions import has_store_permission
 from apps.stores.models import Store
 
 from .models import InventoryItem
@@ -42,6 +44,13 @@ class AdminInventoryListAPIView(
             from django.http import Http404
             raise Http404("Store not found.")
 
+        if (
+            get_store_role(self.request.user, store) != "editor"
+            and not has_store_permission(self.request.user, store, "inventory")
+        ):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("You do not have permission for this store.")
+
         return (
             InventoryItem.objects
             .filter(store=store)
@@ -60,7 +69,10 @@ class AdminInventoryAdjustAPIView(
     def post(self, request, *args, **kwargs):
         store = self.get_store()
 
-        if not can_manage_store(self.request.user, store):
+        if (
+            not can_manage_store(self.request.user, store)
+            or not has_store_permission(self.request.user, store, "inventory")
+        ):
             from rest_framework.exceptions import PermissionDenied
             raise PermissionDenied(
                 "You do not have permission for this store."

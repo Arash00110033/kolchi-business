@@ -95,6 +95,7 @@ export default function OrderDetailPage() {
   const [cancelError, setCancelError] = useState("");
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [paymentError, setPaymentError] = useState("");
+  const [paymentResult, setPaymentResult] = useState("");
 
   useEffect(() => {
     if (authLoading || !router.isReady) return;
@@ -121,8 +122,31 @@ export default function OrderDetailPage() {
         );
 
         setOrder(data);
+        const resultValue = router.query.payment_result;
+        const result = Array.isArray(resultValue)
+          ? resultValue[0]
+          : resultValue;
+
+        if (["success", "failed", "error"].includes(result)) {
+          if (result === "success") {
+            setPaymentResult(
+              data.status === "paid" ? "success" : "pending"
+            );
+          } else {
+            setPaymentResult(result);
+          }
+
+          router.replace(
+            {
+              pathname: router.pathname,
+              query: { id: router.query.id },
+            },
+            undefined,
+            { shallow: true }
+          );
+        }
       } catch (err) {
-        setError(t("orders.detailFetchError"));
+        setError(t("orders.fetchError"));
       } finally {
         setLoading(false);
       }
@@ -180,7 +204,7 @@ export default function OrderDetailPage() {
       >
         <div className="rounded-3xl border border-red-200 bg-red-50 p-8 text-center">
           <p className="font-semibold text-red-700">
-            {error || t("orders.notFound")}
+            {error || t("orderNotFound")}
           </p>
 
           <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -226,34 +250,28 @@ export default function OrderDetailPage() {
         return;
       }
 
-      const payment = await paymentService.createPayment(
+      const payment = await paymentService.startPayment(
         token,
         order.id
       );
 
-      await paymentService.confirmPayment(
-        token,
-        payment.id
-      );
+      if (!payment?.redirect_url) {
+        setPaymentError(
+          t("orderDetail.paymentRedirectMissing")
+        );
+        return;
+      }
 
-      const data = await orderService.getOrder(
-        token,
-        order.id
-      );
-
-      setOrder(data);
+      window.location.assign(payment.redirect_url);
     } catch (err) {
       setPaymentError(
-        getLocalizedErrorMessage(
-          err,
-          t,
-          "orders.paymentFailed"
-        )
+        getLocalizedErrorMessage(err, t, "orders.paymentFailed")
       );
     } finally {
       setPaymentLoading(false);
     }
   };
+
   const handleCancel = async () => {
     if (!order || cancelLoading) return;
 
@@ -479,6 +497,23 @@ export default function OrderDetailPage() {
                     {`${Math.max(1, trackingIndex + 1)} / ${TRACKING_STEPS.length}`}
                   </span>
                 </div>
+                {paymentResult && (
+                  <div
+                    className={`mt-4 rounded-xl border px-4 py-3 text-sm font-semibold ${
+                      paymentResult === "success"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : paymentResult === "pending"
+                          ? "border-amber-200 bg-amber-50 text-amber-800"
+                          : "border-red-200 bg-red-50 text-red-700"
+                    }`}
+                    role="status"
+                  >
+                    {t(
+                      `orderDetail.paymentResult${paymentResult.charAt(0).toUpperCase()}${paymentResult.slice(1)}`
+                    )}
+                  </div>
+                )}
+
               </div>
             </div>
           )}
@@ -496,7 +531,7 @@ export default function OrderDetailPage() {
               </p>
 
               <p className="mt-2 font-bold text-[var(--theme-primary)]">
-                {order.shipping_phone || t("orders.notProvided")}
+                {order.shipping_phone || t("notProvided")}
               </p>
             </div>
 
@@ -506,7 +541,7 @@ export default function OrderDetailPage() {
               </p>
 
               <p className="mt-2 leading-7 font-bold text-[var(--theme-primary)]">
-                {order.shipping_address || t("orders.notProvided")}
+                {order.shipping_address || t("notProvided")}
               </p>
             </div>
           </div>
@@ -600,7 +635,7 @@ export default function OrderDetailPage() {
                     className="w-full"
                   >
                     {paymentLoading
-                      ? t("orders.paymentLoading")
+                      ? t("payingOrder")
                       : t("orders.payment")}
                   </StoreButton>
                 </div>
@@ -620,7 +655,7 @@ export default function OrderDetailPage() {
                     className="w-full"
                   >
                     {cancelLoading
-                      ? t("orders.cancelLoading")
+                      ? t("cancellingOrder")
                       : t("orders.cancel")}
                   </StoreButton>
                 </div>

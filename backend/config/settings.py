@@ -6,6 +6,7 @@ PostgreSQL, DRF, JWT authentication, CORS, and security hardening.
 """
 
 from datetime import timedelta
+from django.core.exceptions import ImproperlyConfigured
 from pathlib import Path
 
 import environ
@@ -36,6 +37,15 @@ ALLOWED_HOSTS = env.list(
     "DJANGO_ALLOWED_HOSTS",
     default=["127.0.0.1", "localhost"],
 )
+
+PAYMENTS_FRONTEND_URL = env(
+    "PAYMENTS_FRONTEND_URL",
+    default="http://localhost:3000" if DEBUG else None,
+)
+if not PAYMENTS_FRONTEND_URL:
+    raise ImproperlyConfigured(
+        "PAYMENTS_FRONTEND_URL must be configured."
+    )
 
 
 # ============================================================

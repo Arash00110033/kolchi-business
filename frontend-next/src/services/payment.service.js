@@ -7,28 +7,20 @@ async function getPayments(token) {
   );
 }
 
-async function createPayment(token, orderId) {
+async function startPayment(token, orderId, gateway = "mock") {
   return apiClient.post(
-    "/payments/",
+    "/payments/start/",
     {
       order: orderId,
+      gateway,
     },
-    apiClient.withAuth(token)
-  );
-}
-
-async function confirmPayment(token, paymentId) {
-  return apiClient.post(
-    `/payments/${paymentId}/confirm/`,
-    {},
     apiClient.withAuth(token)
   );
 }
 
 const paymentService = {
   getPayments,
-  createPayment,
-  confirmPayment,
+  startPayment,
 };
 
 export default paymentService;

@@ -210,7 +210,7 @@ export default function ProductCard({ product }) {
         </p>
 
         <div className="mt-5 flex items-end justify-between gap-3">
-          <div>
+          <div className="shrink-0">
             <div className="text-xs text-[var(--theme-muted)]">
               {t("common.price")}
             </div>
@@ -228,7 +228,7 @@ export default function ProductCard({ product }) {
 
           <StoreButton
             href={`/product/${encodeURIComponent(product.slug)}`}
-            className="w-full"
+            className="min-w-0 flex-1 !min-w-0"
           >
             {t("common.view")}
           </StoreButton>

@@ -54,3 +54,62 @@ class Payment(models.Model):
     def __str__(self):
         return f"Payment #{self.pk} - Order #{self.order_id}"
 
+
+
+class PaymentAttempt(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        SUCCEEDED = "succeeded", "Succeeded"
+        FAILED = "failed", "Failed"
+        CANCELLED = "cancelled", "Cancelled"
+
+    payment = models.ForeignKey(
+        Payment,
+        on_delete=models.CASCADE,
+        related_name="attempts",
+    )
+
+    gateway = models.CharField(max_length=50)
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+
+    provider_reference = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+    )
+
+    redirect_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default="",
+    )
+
+    failure_reason = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+    )
+
+    completed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Payment attempt #{self.pk} - Payment #{self.payment_id}"

@@ -246,6 +246,16 @@ const adminService = {
     );
   },
 
+  async getPayments(storeId, token) {
+    if (!storeId) {
+      throw new Error("Store ID is required.");
+    }
+
+    return apiClient.get(
+      `/admin/stores/${storeId}/payments/`,
+      apiClient.withAuth(token)
+    );
+  },
   async getOrder(storeId, orderId, token) {
     if (!storeId || !orderId) {
       throw new Error("Store ID and order ID are required.");

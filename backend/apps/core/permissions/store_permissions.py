@@ -1,4 +1,4 @@
-﻿from apps.stores.models import Store, StoreMembership
+from apps.stores.models import Store, StoreMembership
 
 
 STORE_PERMISSION_DEFINITIONS = {
@@ -6,6 +6,7 @@ STORE_PERMISSION_DEFINITIONS = {
     "categories": "Categories",
     "inventory": "Inventory",
     "orders": "Orders",
+    "payments": "Payments",
     "members": "Members",
     "appearance": "Appearance",
     "store_settings": "Store Settings",

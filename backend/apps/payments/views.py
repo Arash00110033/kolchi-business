@@ -1,6 +1,9 @@
-﻿from uuid import uuid4
+﻿from urllib.parse import urlencode
 
-from django.db import transaction
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+from django.http import HttpResponseRedirect
+from django.urls import reverse
 from django.shortcuts import get_object_or_404
 
 from rest_framework import generics, permissions, status
@@ -9,7 +12,8 @@ from rest_framework.views import APIView
 
 from apps.orders.models import Order
 
-from .models import Payment
+from .models import Payment, PaymentAttempt
+from .services import PaymentServiceError, start_payment, verify_payment
 from .serializers import PaymentSerializer
 
 
@@ -91,70 +95,97 @@ class PaymentListCreateAPIView(generics.ListCreateAPIView):
         )
 
 
-class PaymentConfirmAPIView(APIView):
+class PaymentStartAPIView(APIView):
     permission_classes = (permissions.IsAuthenticated,)
 
-    @transaction.atomic
-    def post(self, request, payment_id):
-        payment = get_object_or_404(
-            Payment.objects.select_for_update().select_related("order"),
-            id=payment_id,
+    def post(self, request):
+        order_id = request.data.get("order")
+        gateway_name = request.data.get("gateway", "mock")
+
+        if not order_id:
+            return Response(
+                {"detail": "Order is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        order = get_object_or_404(
+            Order,
+            pk=order_id,
             user=request.user,
         )
 
-        order = Order.objects.select_for_update().get(
-            id=payment.order_id,
+        callback_url = request.build_absolute_uri(
+            reverse("payment-callback")
         )
 
-        if payment.user_id != order.user_id:
-            return Response(
-                {"detail": "Payment ownership is invalid."},
-                status=status.HTTP_403_FORBIDDEN,
+        try:
+            result = start_payment(
+                order,
+                request.user,
+                gateway_name,
+                callback_url,
             )
-
-        if payment.amount != order.total:
+        except PaymentServiceError as exc:
             return Response(
-                {"detail": "Payment amount does not match order total."},
+                {"detail": str(exc)},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
-        if order.status == Order.Status.CANCELLED:
-            return Response(
-                {"detail": "Cancelled orders cannot be paid."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if payment.status == Payment.Status.PAID:
-            return Response(
-                PaymentSerializer(payment).data,
-                status=status.HTTP_200_OK,
-            )
-
-        if order.status == Order.Status.PAID:
-            return Response(
-                {"detail": "Order is already marked as paid."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if not order.can_transition_to(Order.Status.PAID):
-            return Response(
-                {"detail": "Order cannot transition to paid status."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        payment.status = Payment.Status.PAID
-        payment.transaction_id = uuid4().hex
-        payment.save(
-            update_fields=[
-                "status",
-                "transaction_id",
-                "updated_at",
-            ],
-        )
-
-        order.transition_to(Order.Status.PAID)
 
         return Response(
-            PaymentSerializer(payment).data,
+            {
+                "payment_id": result["payment"].pk,
+                "attempt_id": result["attempt"].pk,
+                "redirect_url": result["redirect_url"],
+                "reused": result["reused"],
+            },
             status=status.HTTP_200_OK,
         )
+
+
+class PaymentCallbackAPIView(APIView):
+    permission_classes = (permissions.AllowAny,)
+
+    def _redirect(self, order_id=None, result="error"):
+        frontend_url = getattr(settings, "PAYMENTS_FRONTEND_URL", None)
+        if not frontend_url:
+            raise ImproperlyConfigured(
+                "PAYMENTS_FRONTEND_URL must be configured."
+            )
+
+        path = (
+            f"/orders/{order_id}"
+            if order_id is not None
+            else "/orders/"
+        )
+        query = urlencode({"payment_result": result})
+        return HttpResponseRedirect(
+            f"{frontend_url.rstrip('/')}{path}?{query}"
+        )
+
+    def get(self, request):
+        attempt_id = request.query_params.get("attempt_id")
+        if not attempt_id:
+            return self._redirect()
+
+        try:
+            attempt = PaymentAttempt.objects.select_related(
+                "payment",
+                "payment__order",
+            ).get(pk=attempt_id)
+        except (PaymentAttempt.DoesNotExist, ValueError, TypeError):
+            return self._redirect()
+
+        order_id = attempt.payment.order_id
+
+        try:
+            result = verify_payment(attempt.pk, request.query_params)
+        except PaymentServiceError:
+            return self._redirect(order_id, "error")
+
+        if result.get("success") is True:
+            return self._redirect(order_id, "success")
+
+        if result.get("status") == "failed":
+            return self._redirect(order_id, "failed")
+
+        return self._redirect(order_id, "error")

@@ -230,6 +230,13 @@ export default function AdminPage() {
       label: t("adminDashboard.manageOrders"),
     },
     {
+      title: t("adminDashboard.payments"),
+      description: t("adminDashboard.paymentsDescription"),
+      icon: "payments",
+      href: "/admin/payments",
+      label: t("adminDashboard.managePayments"),
+    },
+    {
       title: t("adminDashboard.inventory"),
       description: t("adminDashboard.inventoryDescription"),
       icon: "inventory",
@@ -278,20 +285,20 @@ export default function AdminPage() {
               key={card.href}
               type="button"
               onClick={() => router.push(card.href)}
-              className="w-full rounded-[24px] border border-[var(--theme-border)] bg-white p-6 text-right shadow-[0_10px_35px_rgba(70,45,30,0.05)]"
+              className="flex h-[110px] w-full flex-col justify-between rounded-[20px] border border-[var(--theme-border)] bg-white p-4 text-right shadow-[0_10px_35px_rgba(70,45,30,0.05)]"
             >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h2 className="font-black text-[var(--theme-primary)]">
+              <div className="flex min-h-0 items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                    <h2 className="min-h-6 text-sm font-black text-[var(--theme-primary)]">
                     {card.title}
                   </h2>
 
-                  <p className="mt-2 text-sm leading-6 text-[var(--theme-muted)]">
+                  <p className="mt-1 line-clamp-1 text-xs leading-5 text-[var(--theme-muted)]">
                     {card.description}
                   </p>
                 </div>
 
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--theme-background)] text-[var(--theme-secondary)]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--theme-background)] text-[var(--theme-secondary)]">
   <svg
     viewBox="0 0 24 24"
     fill="none"
@@ -299,7 +306,7 @@ export default function AdminPage() {
     strokeWidth="1.8"
     strokeLinecap="round"
     strokeLinejoin="round"
-    className="h-8 w-8"
+    className="h-6 w-6"
     aria-hidden="true"
   >
     {card.icon === "products" ? (
@@ -331,7 +338,12 @@ export default function AdminPage() {
         <circle cx="9" cy="8" r="3.5" />
         <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
         <path d="M16 5.5a3.5 3.5 0 0 1 0 6.8M18 14a5.5 5.5 0 0 1 3.5 5" />
-      </g>    ) : card.icon === "appearance" ? (
+      </g>    ) : card.icon === "payments" ? (
+      <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M3 10h18M7 15h4" />
+      </g>
+    ) : card.icon === "appearance" ? (
       <><g transform="translate(12 12) scale(1.00) translate(-12 -12)">
         <path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 1.7-4.3 1.5 1.5 0 0 1 1.1-2.7H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3Z" />
         <circle cx="7.5" cy="10" r="1" />
@@ -343,7 +355,7 @@ export default function AdminPage() {
 </span>
               </div>
 
-              <p className="mt-5 text-sm font-bold text-[var(--theme-secondary)]">
+              <p className="mt-auto pt-2 text-xs font-bold text-[var(--theme-secondary)]">
                 {card.label}
               </p>
             </StoreButton>

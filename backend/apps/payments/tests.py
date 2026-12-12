@@ -60,10 +60,6 @@ class PaymentAPITests(APITestCase):
         )
 
         self.payment_url = reverse("payment-list-create")
-        self.confirm_url = reverse(
-            "payment-confirm",
-            kwargs={"payment_id": self.payment.id},
-        )
 
     def authenticate(self, user=None):
         self.client.force_authenticate(user=user or self.user)
@@ -108,163 +104,14 @@ class PaymentAPITests(APITestCase):
             status.HTTP_404_NOT_FOUND,
         )
 
-    def test_confirm_payment_marks_payment_and_order_paid(self):
-        self.authenticate()
 
-        response = self.client.post(
-            self.confirm_url,
-            {},
-            format="json",
-        )
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK,
-        )
 
-        self.payment.refresh_from_db()
-        self.order.refresh_from_db()
 
-        self.assertEqual(
-            self.payment.status,
-            Payment.Status.PAID,
-        )
-        self.assertEqual(
-            self.order.status,
-            Order.Status.PAID,
-        )
-        self.assertTrue(
-            self.payment.transaction_id,
-        )
-
-    def test_confirm_payment_is_idempotent(self):
-        self.authenticate()
-
-        first_response = self.client.post(
-            self.confirm_url,
-            {},
-            format="json",
-        )
-
-        self.payment.refresh_from_db()
-        transaction_id = self.payment.transaction_id
-
-        second_response = self.client.post(
-            self.confirm_url,
-            {},
-            format="json",
-        )
-
-        self.payment.refresh_from_db()
-        self.order.refresh_from_db()
-
-        self.assertEqual(
-            first_response.status_code,
-            status.HTTP_200_OK,
-        )
-        self.assertEqual(
-            second_response.status_code,
-            status.HTTP_200_OK,
-        )
-        self.assertEqual(
-            self.payment.status,
-            Payment.Status.PAID,
-        )
-        self.assertEqual(
-            self.order.status,
-            Order.Status.PAID,
-        )
-        self.assertEqual(
-            self.payment.transaction_id,
-            transaction_id,
-        )
-
-    def test_confirm_payment_rejects_other_user(self):
-        self.authenticate(self.other_user)
-
-        response = self.client.post(
-            self.confirm_url,
-            {},
-            format="json",
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_404_NOT_FOUND,
-        )
-
-        self.payment.refresh_from_db()
-        self.order.refresh_from_db()
-
-        self.assertEqual(
-            self.payment.status,
-            Payment.Status.PENDING,
-        )
-        self.assertEqual(
-            self.order.status,
-            Order.Status.PENDING,
-        )
-
-    def test_confirm_payment_rejects_amount_mismatch(self):
-        self.authenticate()
-
-        self.payment.amount = Decimal("1.00")
-        self.payment.save(
-            update_fields=["amount", "updated_at"],
-        )
-
-        response = self.client.post(
-            self.confirm_url,
-            {},
-            format="json",
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
-
-        self.payment.refresh_from_db()
-        self.order.refresh_from_db()
-
-        self.assertEqual(
-            self.payment.status,
-            Payment.Status.PENDING,
-        )
-        self.assertEqual(
-            self.order.status,
-            Order.Status.PENDING,
-        )
-
-    def test_confirm_payment_rejects_cancelled_order(self):
-        self.authenticate()
-
-        self.order.status = Order.Status.CANCELLED
-        self.order.save(
-            update_fields=["status", "updated_at"],
-        )
-
-        response = self.client.post(
-            self.confirm_url,
-            {},
-            format="json",
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
-
-        self.payment.refresh_from_db()
-
-        self.assertEqual(
-            self.payment.status,
-            Payment.Status.PENDING,
-        )
 
     def test_payment_requires_authentication(self):
         response = self.client.post(
-            self.confirm_url,
+            self.payment_url,
             {},
             format="json",
         )
@@ -335,3 +182,223 @@ class PaymentAPITests(APITestCase):
         self.assertEqual(second.status_code, status.HTTP_200_OK)
         self.assertEqual(Payment.objects.filter(order=self.order).count(), 1)
         self.assertEqual(first.data["id"], second.data["id"])
+
+from urllib.parse import parse_qs, urlsplit
+
+from django.test import TestCase, override_settings
+
+from .models import PaymentAttempt
+from .services import (
+    PaymentServiceError,
+    start_payment,
+    verify_payment,
+)
+
+
+class PaymentServiceTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="payment-service-user",
+            email="payment-service@kolchi.test",
+            password="StrongPassword123!",
+        )
+        self.order = Order.objects.create(
+            user=self.user,
+            shipping_address="Service Test Address",
+            shipping_phone="09120000000",
+            status=Order.Status.PENDING,
+            total=Decimal("450000.00"),
+        )
+
+    @override_settings(DEBUG=True, PAYMENTS_MOCK_RESULT="succeeded")
+    def test_start_and_verify_mock_payment(self):
+        started = start_payment(
+            self.order,
+            self.user,
+            "mock",
+            "http://localhost:9000/api/v1/payments/callback/",
+        )
+
+        self.assertTrue(started["redirect_url"])
+        self.assertEqual(
+            started["attempt"].status,
+            PaymentAttempt.Status.PENDING,
+        )
+
+        query = parse_qs(urlsplit(started["redirect_url"]).query)
+        callback_data = {
+            "reference": query["reference"][0],
+            "token": query["token"][0],
+        }
+
+        verified = verify_payment(
+            started["attempt"].pk,
+            callback_data,
+        )
+
+        self.order.refresh_from_db()
+        started["payment"].refresh_from_db()
+        started["attempt"].refresh_from_db()
+
+        self.assertTrue(verified["success"])
+        self.assertEqual(started["payment"].status, Payment.Status.PAID)
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertEqual(
+            started["attempt"].status,
+            PaymentAttempt.Status.SUCCEEDED,
+        )
+
+    @override_settings(DEBUG=True, PAYMENTS_MOCK_RESULT="succeeded")
+    def test_mock_callback_cannot_be_reused_to_pay_twice(self):
+        started = start_payment(
+            self.order,
+            self.user,
+            "mock",
+            "http://localhost:9000/api/v1/payments/callback/",
+        )
+        query = parse_qs(urlsplit(started["redirect_url"]).query)
+        callback_data = {
+            "reference": query["reference"][0],
+            "token": query["token"][0],
+        }
+
+        first = verify_payment(started["attempt"].pk, callback_data)
+        second = verify_payment(started["attempt"].pk, callback_data)
+
+        self.assertTrue(first["success"])
+        self.assertTrue(second["success"])
+        self.assertTrue(second["reused"])
+
+    @override_settings(DEBUG=True, PAYMENTS_MOCK_RESULT="succeeded")
+    def test_invalid_mock_callback_does_not_pay_order(self):
+        started = start_payment(
+            self.order,
+            self.user,
+            "mock",
+            "http://localhost:9000/api/v1/payments/callback/",
+        )
+
+        result = verify_payment(
+            started["attempt"].pk,
+            {"reference": "wrong", "token": "invalid"},
+        )
+
+        self.order.refresh_from_db()
+        started["payment"].refresh_from_db()
+
+        self.assertFalse(result["success"])
+        self.assertEqual(self.order.status, Order.Status.PENDING)
+        self.assertEqual(started["payment"].status, Payment.Status.PENDING)
+
+    def test_unsupported_gateway_is_rejected(self):
+        with self.assertRaises(PaymentServiceError):
+            start_payment(
+                self.order,
+                self.user,
+                "unknown",
+                "http://localhost:9000/callback/",
+            )
+
+
+class PaymentCallbackAPITests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="payment-callback-user",
+            email="payment-callback@kolchi.test",
+            password="StrongPassword123!",
+        )
+        self.order = Order.objects.create(
+            user=self.user,
+            shipping_address="Callback Test Address",
+            shipping_phone="09120000000",
+            status=Order.Status.PENDING,
+            total=Decimal("450000.00"),
+        )
+        self.start_url = reverse("payment-start")
+        self.callback_url = reverse("payment-callback")
+
+    @override_settings(
+        DEBUG=True,
+        PAYMENTS_FRONTEND_URL="http://localhost:3000",
+        PAYMENTS_MOCK_RESULT="succeeded",
+    )
+    def test_successful_callback_redirects_to_order(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post(
+            self.start_url,
+            {"order": self.order.pk},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        query = parse_qs(urlsplit(response.data["redirect_url"]).query)
+        callback = self.client.get(
+            self.callback_url,
+            {
+                "attempt_id": response.data["attempt_id"],
+                "reference": query["reference"][0],
+                "token": query["token"][0],
+            },
+        )
+
+        self.assertEqual(callback.status_code, 302)
+        self.assertEqual(
+            callback["Location"],
+            f"http://localhost:3000/orders/{self.order.pk}?payment_result=success",
+        )
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+
+    @override_settings(
+        DEBUG=True,
+        PAYMENTS_FRONTEND_URL="http://localhost:3000",
+        PAYMENTS_MOCK_RESULT="failed",
+    )
+    def test_failed_callback_redirects_without_paying_order(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post(
+            self.start_url,
+            {"order": self.order.pk},
+            format="json",
+        )
+        query = parse_qs(urlsplit(response.data["redirect_url"]).query)
+
+        callback = self.client.get(
+            self.callback_url,
+            {
+                "attempt_id": response.data["attempt_id"],
+                "reference": query["reference"][0],
+                "token": query["token"][0],
+            },
+        )
+
+        self.assertEqual(callback.status_code, 302)
+        self.assertIn("payment_result=failed", callback["Location"])
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PENDING)
+
+    @override_settings(
+        DEBUG=True,
+        PAYMENTS_FRONTEND_URL="http://localhost:3000",
+        PAYMENTS_MOCK_RESULT="succeeded",
+    )
+    def test_invalid_callback_does_not_pay_order(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post(
+            self.start_url,
+            {"order": self.order.pk},
+            format="json",
+        )
+        callback = self.client.get(
+            self.callback_url,
+            {
+                "attempt_id": response.data["attempt_id"],
+                "reference": "invalid",
+                "token": "invalid",
+            },
+        )
+
+        self.assertEqual(callback.status_code, 302)
+        self.assertIn("payment_result=error", callback["Location"])
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PENDING)

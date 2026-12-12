@@ -1,9 +1,9 @@
 # Django framework
-Django==5.2.17
-Pillow==12.3.0
+Django==5.2.20
+Pillow==13.0.0
 
 # Django REST API
-djangorestframework==3.18.0
+djangorestframework==3.18.3
 
 # JWT authentication
 djangorestframework-simplejwt==5.5.1
